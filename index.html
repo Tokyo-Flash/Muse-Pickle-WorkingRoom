@@ -175,7 +175,7 @@ function currentDateString(){
 function renderMentions(text){
   return esc(text).replace(/뮤즈/g, 'Muse').replace(/@?(Muse|피클)/g, '<span class="mention">@$1</span>');
 }
-function dayKeyForMessage(time,prevKey){var m=String(time||'').match(/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/);if(!m)return prevKey;var d=new Date(new Date().getFullYear(),parseInt(m[1],10)-1,parseInt(m[2],10));if(parseInt(m[3],10)<4)d.setDate(d.getDate()-1);return (d.getMonth()+1)+'/'+d.getDate();}function todayDayKey(){var n=new Date();if(n.getHours()<4)n.setDate(n.getDate()-1);return (n.getMonth()+1)+'/'+n.getDate();}function dayLabel(key){var p=key.split('/');return parseInt(p[0],10)+'월 '+parseInt(p[1],10)+'일';}
+function specTimeZone(now){now=now||new Date();try{var sh=datePartsIn('Asia/Shanghai',now);return ((sh.year+'-'+sh.month+'-'+sh.day)>=TZ_SWITCH_DATE)?'Asia/Seoul':'Asia/Shanghai';}catch(e){return 'Asia/Shanghai';}}function specParts(now){now=now||new Date();var out={};try{new Intl.DateTimeFormat('en-CA',{timeZone:specTimeZone(now),year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(now).forEach(function(p){if(p.type!=='literal')out[p.type]=p.value;});if(out.hour==='24')out.hour='00';}catch(e){out={year:String(now.getFullYear()),month:String(now.getMonth()+1),day:String(now.getDate()),hour:String(now.getHours()),minute:String(now.getMinutes())};}return out;}function dayKeyForMessage(time,prevKey){var m=String(time||'').match(/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/);if(!m)return prevKey;var y=parseInt(specParts().year,10);var d=new Date(Date.UTC(y,parseInt(m[1],10)-1,parseInt(m[2],10)));if(parseInt(m[3],10)<4)d.setUTCDate(d.getUTCDate()-1);return (d.getUTCMonth()+1)+'/'+d.getUTCDate();}function todayDayKey(){var p=specParts();var d=new Date(Date.UTC(parseInt(p.year,10),parseInt(p.month,10)-1,parseInt(p.day,10)));if(parseInt(p.hour,10)<4)d.setUTCDate(d.getUTCDate()-1);return (d.getUTCMonth()+1)+'/'+d.getUTCDate();}function dayLabel(key){var p=key.split('/');return parseInt(p[0],10)+'월 '+parseInt(p[1],10)+'일';}
 // 월 선택: 2026년 11월과 2026년 12월. data.json은 이번 달 파일로 그대로 쓴다.
 var MONTH_FILES = {'2026-11': './data-2026-11.json', '2026-12': './data.json'};
 // '현재 달' 파일: data.json은 항상 이번 달 파일이고 월별 보관은 아직 수동이다.
@@ -241,7 +241,7 @@ function updateComposer(month){
       rb.className = 'reply-btn';
       rb.textContent = '답장';
       rb.addEventListener('click', function(){ setReply(m); });
-      d.appendChild(rb);
+      if(CURRENT_MONTH === CURRENT_MONTH_FILE) d.appendChild(rb);
       row.appendChild(d);
       dayGroup.rows.push(row);
     });
@@ -263,7 +263,7 @@ function updateComposer(month){
       (byAuthor[r.author] = byAuthor[r.author] || []).push(r);
     });
     ['Muse', '피클'].forEach(function(author){
-      var list = (byAuthor[author] || []).slice(-5).reverse();
+      var list = (byAuthor[author] || []).filter(function(r){ return (r.items || []).length; }).slice(-5).reverse();
       if(!list.length) return;
       var group = document.createElement('div');
       group.className = 'report-group';
@@ -460,8 +460,8 @@ var draftInput = document.getElementById('draft2');
 try{ var savedDraft = sessionStorage.getItem(DRAFT_KEY); if(savedDraft){ draftInput.value = savedDraft; } }catch(e){}
 draftInput.addEventListener('input', function(){ try{ sessionStorage.setItem(DRAFT_KEY, draftInput.value); }catch(e){} });
 function nowTime(){
-  var d = new Date();
-  var m = d.getMonth() + 1, day = d.getDate(), h = d.getHours(), mi = d.getMinutes();
+  var d = specParts();
+  var m = parseInt(d.month, 10), day = parseInt(d.day, 10), h = parseInt(d.hour, 10), mi = parseInt(d.minute, 10);
   return m + '/' + day + ' ' + (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
 }
 var replyTarget = null;
@@ -529,7 +529,7 @@ document.getElementById('sendBtn').addEventListener('click', function(){
   // 토큰 패턴은 보내기 전에 자동으로 *** 로 가린다. 정상 문장은 그대로 둔다.
   text = text.replace(/ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|sk-[A-Za-z0-9_\-]{10,}|AIza[0-9A-Za-z_\-]{10,}/g, '***');
   // 로컬 절대 경로가 있으면 보내기 전에 한 번 확인한다.
-  if(/(?:C:\\|\/Users\/|\/home\/)/.test(text)){
+  if(/(?:C:\\|\/Users\/|\/home\/|\/workspace\/)/i.test(text)){
     if(!confirm('로컬 경로가 포함되어 있어요. 그래도 보낼까요?')) return;
   }
   if(!ghToken){ showTokenSetup('토큰이 없어요. 아래에 GitHub 토큰을 먼저 저장해 주세요.'); return; }
