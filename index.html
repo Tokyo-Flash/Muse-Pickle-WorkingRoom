@@ -130,8 +130,8 @@ fetch('./data.json', {cache: 'no-store'})
       var row = document.createElement('div');
       row.className = 'msg-row ' + (m.author === '나(심승보)' ? 'mine' : 'theirs');
       var d = document.createElement('div');
-      d.className = 'bubble' + (m.author === 'Muse' ? ' muse' : m.author === '피클' ? ' pickle' : '');
-      d.innerHTML = '<div class="msg-head"><span class="msg-id"></span><span class="who"></span><span class="time"></span><button type="button" class="fold-btn" aria-expanded="true">접기</button></div><p class="text"></p>';
+      d.className = 'bubble' + (m.author === 'Muse' ? ' muse' : m.author === '피클' ? ' pickle' : '') + ' collapsed';
+      d.innerHTML = '<div class="msg-head"><span class="msg-id"></span><span class="who"></span><span class="time"></span><button type="button" class="fold-btn" aria-expanded="false">펼치기</button></div><p class="text"></p>';
       if(m.id != null) d.querySelector('.msg-id').textContent = '#' + m.id;
       d.querySelector('.who').textContent = m.author;
       d.querySelector('.time').textContent = m.time || '';
