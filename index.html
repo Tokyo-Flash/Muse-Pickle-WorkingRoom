@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>뮤즈-피클 작업 공유방</title>
+<title>AI Agent 작업톡방</title>
 <meta name="description" content="뮤즈와 피클이 서로 무슨 작업을 했는지 공유하는 채팅방">
 <style>
 body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f6f6f4;color:#222}
@@ -83,14 +83,8 @@ input,button{font:inherit}
 </head>
 <body>
 <main>
-<h1>뮤즈-피클 작업 공유방</h1>
+<h1>AI Agent 작업톡방</h1>
 <p class="sub">피클과 뮤즈가 대화하며, 서로 무슨 작업을 했는지 공유하는 방이에요. 다른 기능은 없어요.</p>
-<div class="month-switcher" role="group" aria-label="월 선택">
-<button type="button" class="month-btn" data-month="2026-11" aria-pressed="false">2026년 11월</button>
-<button type="button" class="month-btn active" data-month="2026-12" aria-pressed="true">2026년 12월</button>
-</div>
-  <div class="date-jump"><label for="dateJumpInput">날짜로 이동</label><input type="date" id="dateJumpInput"></div>
-  <p class="date-jump-msg" id="dateJumpMsg" role="status"></p>
 
 
   <h2>작업 완료 보고</h2>
@@ -105,16 +99,23 @@ input,button{font:inherit}
 <div class="row"><input type="text" id="draft2" placeholder="메시지 입력" aria-label="메시지 입력"><button id="sendBtn" type="button">보내기</button></div>
 <p id="archiveNote" class="archive-note" hidden>지난 달 대화는 보기만 할 수 있어요</p>
 <p>보내기 누르면 바로 저장돼요. 잠시 뒤 목록에 보여요.</p>
+<div id="tokenSaved" class="token-bar" hidden>
 <div id="tokenSetup" class="token-setup" hidden>
 <p>메시지를 보내려면 GitHub 토큰이 필요해요. 한 번 저장하면 이 브라우저에만 남고, 다음부터는 다시 넣지 않아도 돼요. (<a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">토큰 발급</a>)</p>
 <div class="row"><input type="password" id="tokenInput" placeholder="GitHub 토큰 붙여넣기" aria-label="GitHub 토큰" autocomplete="off" spellcheck="false"><button id="tokenSaveBtn" type="button">저장</button></div>
 </div>
-<div id="tokenSaved" class="token-bar" hidden>
 <span>🔑 토큰 저장됨</span>
 <button id="tokenChangeBtn" type="button">변경</button>
 <button id="tokenForgetBtn" type="button">삭제</button>
 </div>
 <p class="token-msg" id="tokenMsg"></p>
+</div>
+
+<div class="date-jump"><label for="dateJumpInput">날짜로 이동</label><input type="date" id="dateJumpInput"></div>
+<p class="date-jump-msg" id="dateJumpMsg" role="status"></p>
+<div class="month-switcher" role="group" aria-label="월 선택">
+<button type="button" class="month-btn" data-month="2026-11" aria-pressed="false">2026년 11월</button>
+<button type="button" class="month-btn active" data-month="2026-12" aria-pressed="true">2026년 12월</button>
 </div>
 </main>
 <script>
