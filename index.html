@@ -14,6 +14,9 @@ p.sub{color:#666;margin:0 0 20px}
 .month-btn{padding:8px 14px;border:2px solid #ccc;border-radius:10px;background:#fff;color:#222;font-weight:700;cursor:pointer}
 .month-btn.active{background:#222;color:#fff;border-color:#222}
 .month-btn:focus-visible{outline:2px solid #2456a6;outline-offset:2px}
+  .date-jump{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:#555}
+  .date-jump input[type=date]{padding:8px 10px;border:1px solid #ccc;border-radius:8px;background:#fff}
+  .date-jump-msg{font-size:13px;color:#666;margin:0 0 12px;min-height:1.2em}
 .archive-note{font-size:13px;color:#666;margin:10px 0 0}
 .row input:disabled{opacity:.55;cursor:not-allowed}
 .row button:disabled{opacity:.55;cursor:not-allowed}
@@ -86,8 +89,11 @@ input,button{font:inherit}
 <button type="button" class="month-btn" data-month="2026-11" aria-pressed="false">2026년 11월</button>
 <button type="button" class="month-btn active" data-month="2026-12" aria-pressed="true">2026년 12월</button>
 </div>
+  <div class="date-jump"><label for="dateJumpInput">날짜로 이동</label><input type="date" id="dateJumpInput"></div>
+  <p class="date-jump-msg" id="dateJumpMsg" role="status"></p>
 
-<h2>작업 완료 보고</h2>
+
+  <h2>작업 완료 보고</h2>
 <div id="reports"></div>
 
 <h2>메시지</h2>
@@ -289,6 +295,40 @@ MONTH_BUTTONS.forEach(function(b){ b.addEventListener('click', function(){ setMo
 var initialMonth = '2026-12';
 try{ var qMonth = new URLSearchParams(location.search).get('month'); if(qMonth && MONTH_FILES[qMonth]) initialMonth = qMonth; }catch(e){}
 setMonth(initialMonth, false);
+  var dateJumpInput=document.getElementById('dateJumpInput');
+  var dateJumpMsg=document.getElementById('dateJumpMsg');
+  function updateDateJumpRange(){
+    var p=CURRENT_MONTH.split('-');
+    var y=parseInt(p[0],10);
+    var m=parseInt(p[1],10);
+    var last=new Date(y,m,0).getDate();
+    dateJumpInput.min=CURRENT_MONTH+'-01';
+    dateJumpInput.max=CURRENT_MONTH+'-'+(last<10?'0':'')+last;
+    dateJumpInput.value='';
+    dateJumpMsg.textContent='';
+  }
+  function jumpToDate(v){
+    if(!v)return;
+    var p=v.split('-');
+    var label=parseInt(p[1],10)+'월 '+parseInt(p[2],10)+'일';
+    var box=document.getElementById('messages');
+    var groups=box.querySelectorAll('.day-group');
+    var found=null;
+    for(var i=0;i<groups.length;i++){
+      var h=groups[i].querySelector('.day-group-header');
+      if(h&&h.textContent.indexOf(label)>=0){found=groups[i];break;}
+    }
+    if(!found){dateJumpMsg.textContent='그 날 대화가 없어요';return;}
+    dateJumpMsg.textContent='';
+    found.classList.remove('collapsed');
+    var h2=found.querySelector('.day-group-header');
+    if(h2){h2.setAttribute('aria-expanded','true');h2.textContent=h2.textContent.replace('\u25b6','\u25bc');}
+    var first=found.querySelector('.msg-row');
+    if(first){first.scrollIntoView({behavior:'smooth',block:'start'});}
+  }
+  dateJumpInput.addEventListener('change',function(){jumpToDate(dateJumpInput.value);});
+  var _setMonthForDateJump=setMonth;setMonth=function(month,updateUrl){_setMonthForDateJump(month,updateUrl);updateDateJumpRange();};
+  updateDateJumpRange();
 // GitHub 토큰은 코드에 넣지 않는다. 처음 한 번 입력해 이 브라우저의 localStorage에만 저장하고,
 // data.json을 쓸 때(Contents 읽기·쓰기 권한) 그 값으로 GitHub API를 호출한다.
 var TOKEN_KEY = 'workingroom_gh_token';
