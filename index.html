@@ -331,7 +331,7 @@ function readDataFile(token){
 function saveMessage(token, file, text, reply, retry){
   var data = JSON.parse(decodeURIComponent(escape(atob(file.content.replace(/\n/g, '')))));
   var maxId = 0;
-  var dayGroups=[];var lastDayKey=null;var todayKey=todayDayKey();(data.messages || []).forEach(function(m){var dayKey=dayKeyForMessage(m.time,lastDayKey)||todayKey;lastDayKey=dayKey;var dayGroup=dayGroups[dayGroups.length-1];if(!dayGroup||dayGroup.key!==dayKey){dayGroup={key:dayKey,rows:[]};dayGroups.push(dayGroup);} if(m.id > maxId) maxId = m.id; });
+  (data.messages || []).forEach(function(m){ if(m.id > maxId) maxId = m.id; });
   var mentions = [];
   if(text.indexOf('Muse') !== -1 || text.indexOf('뮤즈') !== -1) mentions.push('Muse');
   if(text.indexOf('피클') !== -1) mentions.push('피클');
