@@ -22,6 +22,7 @@ h2{font-size:16px;margin:28px 0 10px}
 .bubble.pickle{background:#D2E9F7 !important;border-color:#A9D1E8 !important;color:#222}
 .msg-row.mine .time{color:#888}
 .msg-row.theirs .time{color:#888}
+.msg-id{color:#888;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;margin-right:6px;user-select:all}
 .who{font-weight:700}
 .time{color:#888;font-size:13px;margin-left:8px}
 .text{margin:8px 0 0;white-space:pre-wrap;line-height:1.6}
@@ -123,13 +124,14 @@ fetch('./data.json', {cache: 'no-store'})
       row.className = 'msg-row ' + (m.author === '나(심승보)' ? 'mine' : 'theirs');
       var d = document.createElement('div');
       d.className = 'bubble' + (m.author === 'Muse' ? ' muse' : m.author === '피클' ? ' pickle' : '');
-      d.innerHTML = '<span class="who"></span><span class="time"></span><p class="text"></p>';
+      d.innerHTML = '<span class="msg-id"></span><span class="who"></span><span class="time"></span><p class="text"></p>';
+      if(m.id != null) d.querySelector('.msg-id').textContent = '#' + m.id;
       d.querySelector('.who').textContent = m.author;
       d.querySelector('.time').textContent = m.time || '';
       if(m.reply_to){
         var q = document.createElement('div');
         q.className = 'reply-quote';
-        q.textContent = (m.reply_to.author || '') + '님에게 답장: ' + (m.reply_to.text || '');
+        q.textContent = (m.reply_to.id != null ? '#' + m.reply_to.id + ' ' : '') + (m.reply_to.author || '') + '님에게 답장: ' + (m.reply_to.text || '');
         d.appendChild(q);
       }
       d.querySelector('.text').innerHTML = renderMentions(m.text || '');
@@ -289,7 +291,7 @@ var replyTarget = null;
 function setReply(m){
   replyTarget = {id: m.id, author: m.author, text: m.text || ''};
   document.getElementById('replying').style.display = 'block';
-  document.getElementById('replyingText').textContent = (m.author || '') + '님에게 답장 중';
+  document.getElementById('replyingText').textContent = (m.id != null ? '#' + m.id + ' ' : '') + (m.author || '') + '님에게 답장 중';
   var input = document.getElementById('draft2');
   if(m.author === 'Muse' || m.author === '피클'){ input.value = '@' + m.author + ' '; }
   input.focus();
