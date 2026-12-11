@@ -203,7 +203,7 @@ function updateComposer(month){
     if(rp) rp.style.display = 'none';
   }
 }
-function loadMonth(month){
+/* renderMonthData: loadMonth가 fetch한 데이터를 그리는 콜백과 같은 함수. PUT 응답의 최신 data.json을 CDN을 거치지 않고 바로 그릴 때 써요. */ var renderMonthData; function loadMonth(month){
   var file = MONTH_FILES[month] || MONTH_FILES[CURRENT_MONTH_FILE];
   var box0 = document.getElementById('messages');
   if(box0) box0.innerHTML = '<p>불러오는 중…</p>';
@@ -211,7 +211,7 @@ function loadMonth(month){
   if(rep0) rep0.innerHTML = '';
   fetch(file, {cache: 'no-store'})
   .then(function(r){ if(r.status === 404){ var e = new Error('이 달 대화가 아직 없어요'); e.status = 404; throw e; } if(!r.ok) throw new Error('데이터를 불러오지 못했어요'); return r.json(); })
-  .then(function(data){
+  .then(renderMonthData = function(data){
     var box = document.getElementById('messages');
     box.innerHTML = '';
     var dayGroups=[];var lastDayKey=null;var todayKey=todayDayKey();(data.messages || []).forEach(function(m){var dayKey=dayKeyForMessage(m.time,lastDayKey)||todayKey;lastDayKey=dayKey;var dayGroup=dayGroups[dayGroups.length-1];if(!dayGroup||dayGroup.key!==dayKey){dayGroup={key:dayKey,rows:[]};dayGroups.push(dayGroup);}
@@ -541,7 +541,7 @@ document.getElementById('sendBtn').addEventListener('click', function(){
   readDataFile(ghToken)
     .catch(function(e){ if(e.status === 404){ return newMonthFileContent(); } throw e; })
     .then(function(file){ return saveMessage(ghToken, file, text, reply, 3); })
-    .then(function(){
+    .then(function(put){
       input.value = '';
       replyTarget = null;
       document.getElementById('replying').style.display = 'none';
@@ -549,7 +549,7 @@ document.getElementById('sendBtn').addEventListener('click', function(){
       document.getElementById('sendMsg').textContent = '저장됐어요. 목록에 바로 보여요.';
       btn.disabled = false;
       btn.textContent = '보내기';
-      loadMonth(CURRENT_MONTH);
+          try{ renderMonthData(JSON.parse(decodeURIComponent(escape(atob(put.content.content.replace(/\n/g, '')))))); }catch(e){ loadMonth(CURRENT_MONTH); }
     })
     .catch(function(e){
       if(e.status === 401 || e.status === 403 || e.status === 404){ showTokenSetup(e.message); }
