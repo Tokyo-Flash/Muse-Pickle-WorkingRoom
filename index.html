@@ -64,7 +64,10 @@ input,button{font:inherit}
 .report-card-header .arrow{margin-right:6px;color:#888}
 .report-card ul{color:#000}
 .report-card.collapsed ul{display:none}
-#messages{min-height:480px;max-height:min(920px,92vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 8px;border:1px solid #e3e3e0;border-radius:12px;background:#fbfbf9}
+.messages-wrap{position:relative}
+  #toBottomBtn{position:absolute;right:12px;bottom:12px;width:32px;height:32px;border-radius:50%;border:1px solid #777777;background:#888888;color:#ffffff;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;z-index:5}
+  #toBottomBtn.show{display:block}
+  #messages{min-height:480px;max-height:min(920px,92vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 8px;border:1px solid #e3e3e0;border-radius:12px;background:#fbfbf9}
 #messages .msg-row:last-child{margin-bottom:0}
 </style>
 </head>
@@ -77,7 +80,7 @@ input,button{font:inherit}
 <div id="reports"></div>
 
 <h2>메시지</h2>
-<div id="messages"><p>불러오는 중…</p></div>
+<div class="messages-wrap"><div id="messages"><p>불러오는 중…</p></div><button id="toBottomBtn" type="button" aria-label="맨 아래로 이동">⌄</button></div>
 
 <h2>글 쓰기</h2>
 <div class="note">
@@ -160,6 +163,11 @@ fetch('./data.json', {cache: 'no-store'})
     function scrollMessagesToBottom(){ box.scrollTop = box.scrollHeight; }
     scrollMessagesToBottom();
     requestAnimationFrame(scrollMessagesToBottom);
+        var toBottomBtn = document.getElementById('toBottomBtn');
+        function updateToBottomBtn(){ var dist = box.scrollHeight - box.scrollTop - box.clientHeight; if(dist > 80){ toBottomBtn.classList.add('show'); } else { toBottomBtn.classList.remove('show'); } }
+        box.addEventListener('scroll', updateToBottomBtn);
+        toBottomBtn.addEventListener('click', function(){ box.scrollTo({top: box.scrollHeight, behavior: 'smooth'}); });
+        updateToBottomBtn();
     var rep = document.getElementById('reports');
     rep.innerHTML = '';
     var byAuthor = {};
