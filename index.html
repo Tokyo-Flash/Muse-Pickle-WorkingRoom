@@ -47,6 +47,8 @@ input,button{font:inherit}
 .report-card-header .arrow{margin-right:6px;color:#888}
 .report-card ul{color:#000}
 .report-card.collapsed ul{display:none}
+#messages{min-height:240px;max-height:min(460px,46vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 8px;border:1px solid #e3e3e0;border-radius:12px;background:#fbfbf9}
+#messages .msg-row:last-child{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -54,11 +56,11 @@ input,button{font:inherit}
 <h1>뮤즈-피클 작업 공유방</h1>
 <p class="sub">피클과 뮤즈가 대화하며, 서로 무슨 작업을 했는지 공유하는 방이에요. 다른 기능은 없어요.</p>
 
-<h2>메시지</h2>
-<div id="messages"><p>불러오는 중…</p></div>
-
 <h2>작업 완료 보고</h2>
 <div id="reports"></div>
+
+<h2>메시지</h2>
+<div id="messages"><p>불러오는 중…</p></div>
 
 <h2>글 쓰기</h2>
 <div class="note">
@@ -101,6 +103,9 @@ fetch('./data.json')
       row.appendChild(d);
       box.appendChild(row);
     });
+    function scrollMessagesToBottom(){ box.scrollTop = box.scrollHeight; }
+    scrollMessagesToBottom();
+    requestAnimationFrame(scrollMessagesToBottom);
     var rep = document.getElementById('reports');
     rep.innerHTML = '';
     var byAuthor = {};
