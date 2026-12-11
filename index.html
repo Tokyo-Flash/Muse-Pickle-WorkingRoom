@@ -43,7 +43,7 @@ input,button{font:inherit}
 .report-group-header.pickle{background:#D2E9F7}
 .report-list{margin-top:8px}
 .report-card{background:#fff;border:1px solid #e3e3e0;border-radius:12px;padding:12px 14px;margin:0 0 8px}
-.report-card-header{width:100%;text-align:left;padding:0;border:0;background:none;font:inherit;cursor:pointer}
+.report-card-header{width:100%;text-align:left;padding:0;border:0;background:none;font:inherit;color:#000;cursor:pointer}
 .report-card-header .arrow{margin-right:6px;color:#888}
 .report-card ul{color:#000}
 .report-card.collapsed ul{display:none}
@@ -71,6 +71,27 @@ input,button{font:inherit}
 </main>
 <script>
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+// 작업 완료 보고 카드 날짜: 시간 없이 'M월 D일'. 페이지를 열 때마다 오늘 날짜로 갱신된다.
+// 2027-02-16 전까지는 중국 표준시(Asia/Shanghai), 그 뒤로는 한국 표준시(Asia/Seoul).
+var TZ_SWITCH_DATE = '2027-02-16';
+function datePartsIn(tz, now){
+  var out = {};
+  new Intl.DateTimeFormat('en-CA', {timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit'})
+    .formatToParts(now).forEach(function(p){ if(p.type !== 'literal') out[p.type] = p.value; });
+  return out;
+}
+function reportDateLabel(){
+  var now = new Date();
+  try{
+    var tz = 'Asia/Shanghai';
+    var seoul = datePartsIn('Asia/Seoul', now);
+    if((seoul.year + '-' + seoul.month + '-' + seoul.day) >= TZ_SWITCH_DATE){ tz = 'Asia/Seoul'; }
+    var p = datePartsIn(tz, now);
+    return parseInt(p.month, 10) + '월 ' + parseInt(p.day, 10) + '일';
+  }catch(e){
+    return (now.getMonth() + 1) + '월 ' + now.getDate() + '일';
+  }
+}
 function renderMentions(text){
   return esc(text).replace(/뮤즈/g, 'Muse').replace(/@?(Muse|피클)/g, '<span class="mention">@$1</span>');
 }
@@ -135,7 +156,8 @@ fetch('./data.json', {cache: 'no-store'})
         h.type = 'button';
         h.className = 'report-card-header';
         h.innerHTML = '<span class="arrow">▼</span><span class="who"></span><span class="time"></span>';
-        h.querySelector('.who').textContent = r.time || '';
+        h.querySelector('.who').textContent = reportDateLabel();
+        if(r.time){ h.title = '보고 시각: ' + r.time; }
         h.querySelector('.time').textContent = (r.items || []).length + '개';
         var ul = document.createElement('ul');
         (r.items || []).forEach(function(it){
