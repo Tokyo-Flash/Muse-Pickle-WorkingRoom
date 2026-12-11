@@ -135,7 +135,9 @@ function datePartsIn(tz, now){
     .formatToParts(now).forEach(function(p){ if(p.type !== 'literal') out[p.type] = p.value; });
   return out;
 }
-function reportDateLabel(){
+function reportDateLabel(reportTime){
+  var m = String(reportTime || '').match(/^(\d{1,2})\/(\d{1,2})(?:\s|$)/);
+  if(m) return parseInt(m[1], 10) + '월 ' + parseInt(m[2], 10) + '일';
   var now = new Date();
   try{
     var sh = datePartsIn('Asia/Shanghai', now);
@@ -285,7 +287,7 @@ function updateComposer(month){
         h.type = 'button';
         h.className = 'report-card-header';
         h.innerHTML = '<span class="arrow">▼</span><span class="who"></span><span class="time"></span>';
-        h.querySelector('.who').textContent = reportDateLabel();
+        h.querySelector('.who').textContent = reportDateLabel(r.time);
         if(r.time){ h.title = '보고 시각: ' + r.time; }
         h.querySelector('.time').textContent = (r.items || []).length + '개';
         var ul = document.createElement('ul');ul.className='report-items';
