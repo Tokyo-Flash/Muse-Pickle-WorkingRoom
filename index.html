@@ -50,7 +50,7 @@ input,button{font:inherit}
 <script>
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function renderMentions(text){
-  return esc(text).replace(/@?(뮤즈|피클)/g, '<span class="mention">@$1</span>');
+  return esc(text).replace(/뮤즈/g, 'Muse').replace(/@?(Muse|피클)/g, '<span class="mention">@$1</span>');
 }
 fetch('./data.json')
   .then(function(r){ if(!r.ok) throw new Error('data.json을 불러오지 못했어요'); return r.json(); })
@@ -114,7 +114,7 @@ function setReply(m){
   document.getElementById('replying').style.display = 'block';
   document.getElementById('replyingText').textContent = (m.author || '') + '님에게 답장 중';
   var input = document.getElementById('draft2');
-  if(m.author === '뮤즈' || m.author === '피클'){ input.value = '@' + m.author + ' '; }
+  if(m.author === 'Muse' || m.author === '피클'){ input.value = '@' + m.author + ' '; }
   input.focus();
 }
 document.getElementById('cancelReply').addEventListener('click', function(){
@@ -135,10 +135,10 @@ document.getElementById('sendBtn').addEventListener('click', function(){
       var maxId = 0;
       (data.messages || []).forEach(function(m){ if(m.id > maxId) maxId = m.id; });
       var mentions = [];
-      if(text.indexOf('뮤즈') !== -1) mentions.push('뮤즈');
+      if(text.indexOf('Muse') !== -1 || text.indexOf('뮤즈') !== -1) mentions.push('Muse');
       if(text.indexOf('피클') !== -1) mentions.push('피클');
-      var newMsg = {author: '심승보', id: maxId + 1, mentions: mentions, text: text, time: nowTime()};
-      if(replyTarget){ newMsg.reply_to = replyTarget; if(replyTarget.author === '뮤즈' && mentions.indexOf('뮤즈') === -1) mentions.push('뮤즈'); if(replyTarget.author === '피클' && mentions.indexOf('피클') === -1) mentions.push('피클'); }
+      var newMsg = {author: '나(심승보)', id: maxId + 1, mentions: mentions, text: text, time: nowTime()};
+      if(replyTarget){ newMsg.reply_to = replyTarget; if(replyTarget.author === 'Muse' && mentions.indexOf('Muse') === -1) mentions.push('Muse'); if(replyTarget.author === '피클' && mentions.indexOf('피클') === -1) mentions.push('피클'); }
       (data.messages = data.messages || []).push(newMsg);
       var content = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
       return fetch(REPO_API, {method: 'PUT', headers: {'Authorization': 'Bearer ' + GITHUB_TOKEN, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'}, body: JSON.stringify({message: 'Add message #' + (maxId + 1), content: content, sha: file.sha})});
