@@ -503,7 +503,7 @@ function saveMessage(token, file, text, reply, retriesLeft){
     if(reply.author === 'Muse' && mentions.indexOf('Muse') === -1) mentions.push('Muse');
     if(reply.author === '피클' && mentions.indexOf('피클') === -1) mentions.push('피클');
   }
-  (data.messages = data.messages || []).push(newMsg);
+  (data.messages = data.messages || []).push(newMsg); data.updated = currentDateString();
   var content = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
   var putBody = {message: 'Add message #' + (maxId + 1), content: content};
   if(file.sha) putBody.sha = file.sha;
@@ -517,7 +517,7 @@ function saveMessage(token, file, text, reply, retriesLeft){
         e.status = r.status;
         throw e;
       }
-      return r.json();
+      return r.json().then(function(put){ return {put: put, data: data}; });
     });
 }
 document.getElementById('sendBtn').addEventListener('click', function(){
@@ -541,7 +541,7 @@ document.getElementById('sendBtn').addEventListener('click', function(){
   readDataFile(ghToken)
     .catch(function(e){ if(e.status === 404){ return newMonthFileContent(); } throw e; })
     .then(function(file){ return saveMessage(ghToken, file, text, reply, 3); })
-    .then(function(put){
+    .then(function(result){
       input.value = '';
       replyTarget = null;
       document.getElementById('replying').style.display = 'none';
@@ -549,7 +549,7 @@ document.getElementById('sendBtn').addEventListener('click', function(){
       document.getElementById('sendMsg').textContent = '저장됐어요. 목록에 바로 보여요.';
       btn.disabled = false;
       btn.textContent = '보내기';
-          try{ renderMonthData(JSON.parse(decodeURIComponent(escape(atob(put.content.content.replace(/\n/g, '')))))); }catch(e){ loadMonth(CURRENT_MONTH); }
+          try{ renderMonthData(result.data); }catch(e){ console.warn('로컬 렌더 실패, 목록을 다시 불러옵니다:', e); loadMonth(CURRENT_MONTH); }
     })
     .catch(function(e){
       if(e.status === 401 || e.status === 403 || e.status === 404){ showTokenSetup(e.message); }
