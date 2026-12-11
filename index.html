@@ -304,11 +304,10 @@ function updateComposer(month){
       });
       group.appendChild(gh);
       group.appendChild(glist);
-      rep.appendChild(group);
-    });
+      rep.appendChild(group); }); if(pendingJumpDate){ dateJumpInput.value = pendingJumpDate; jumpToDate(pendingJumpDate); pendingJumpDate = null; }
   })
   .catch(function(e){
-    if(e && e.status === 404){
+    if(pendingJumpDate){ pendingJumpDate = null; dateJumpMsg.textContent = '그 달 대화가 아직 없어요'; } if(e && e.status === 404){
       var box404 = document.getElementById('messages');
       if(box404) box404.innerHTML = '<p>이 달 대화가 아직 없어요</p>';
       var rep404 = document.getElementById('reports');
@@ -338,17 +337,9 @@ var initialMonth = CURRENT_MONTH_FILE;
 try{ var qMonth = new URLSearchParams(location.search).get('month'); if(qMonth && MONTH_FILES[qMonth]) initialMonth = qMonth; else { var cm = currentMonthString(); if(MONTH_FILES[cm]) initialMonth = cm; } }catch(e){}
 setMonth(initialMonth, false);
   var dateJumpInput=document.getElementById('dateJumpInput');
-  var dateJumpMsg=document.getElementById('dateJumpMsg');
-  function updateDateJumpRange(){
-    var p=CURRENT_MONTH.split('-');
-    var y=parseInt(p[0],10);
-    var m=parseInt(p[1],10);
-    var last=new Date(y,m,0).getDate();
-    dateJumpInput.min=CURRENT_MONTH+'-01';
-    dateJumpInput.max=CURRENT_MONTH+'-'+(last<10?'0':'')+last;
-    dateJumpInput.value='';
-    dateJumpMsg.textContent='';
-  }
+  var dateJumpMsg=document.getElementById('dateJumpMsg'); var pendingJumpDate = null;
+  function updateDateJumpRange(){ var months = Object.keys(MONTH_FILES).sort(); var firstMonth = months[0]; var lastMonth = months[months.length - 1]; var p = lastMonth.split('-'); var y = parseInt(p[0],10); var m = parseInt(p[1],10); var last = new Date(y, m, 0).getDate(); dateJumpInput.min = firstMonth + '-01'; dateJumpInput.max = lastMonth + '-' + (last<10?'0':'') + last; dateJumpInput.value = ''; dateJumpMsg.textContent = ''; }
+    
   function jumpToDate(v){
     if(!v)return;
     var p=v.split('-');
@@ -368,7 +359,7 @@ setMonth(initialMonth, false);
     var first=found.querySelector('.msg-row');
     if(first){first.scrollIntoView({behavior:'smooth',block:'start'});}
   }
-  document.getElementById('dateJumpBtn').addEventListener('click',function(){if(!dateJumpInput.value){dateJumpMsg.textContent='날짜를 먼저 선택해 주세요';return;}jumpToDate(dateJumpInput.value);});
+  document.getElementById('dateJumpBtn').addEventListener('click',function(){if(!dateJumpInput.value){dateJumpMsg.textContent='날짜를 먼저 선택해 주세요';return;}var v = dateJumpInput.value; var m = v.slice(0,7); if(m !== CURRENT_MONTH){ if(!MONTH_FILES[m]){ dateJumpMsg.textContent = '그 달 대화가 아직 없어요'; return; } pendingJumpDate = v; setMonth(m); return; } jumpToDate(v);});
   var _setMonthForDateJump=setMonth;setMonth=function(month,updateUrl){_setMonthForDateJump(month,updateUrl);updateDateJumpRange();};
   updateDateJumpRange();
 // GitHub 토큰은 코드에 넣지 않는다. 처음 한 번 입력해 이 브라우저에만 저장하고,
