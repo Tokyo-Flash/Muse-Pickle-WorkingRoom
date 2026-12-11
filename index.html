@@ -23,6 +23,13 @@ h2{font-size:16px;margin:28px 0 10px}
 .msg-row.mine .time{color:#888}
 .msg-row.theirs .time{color:#888}
 .msg-id{color:#888;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;margin-right:6px;user-select:all}
+.msg-head{display:flex;align-items:center}
+.fold-btn{margin-left:auto;padding:1px 8px;border:1px solid #e8e8e4;border-radius:6px;background:#fff;color:#999;font-size:11px;line-height:1.7;cursor:pointer}
+.fold-btn:hover{color:#555;border-color:#d5d5d0}
+.bubble.collapsed{padding:9px 12px}
+.bubble.collapsed .text{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;margin:4px 0 0}
+.bubble.collapsed .reply-quote{display:none}
+.bubble.collapsed .reply-btn{display:none}
 .who{font-weight:700}
 .time{color:#888;font-size:13px;margin-left:8px}
 .text{margin:8px 0 0;white-space:pre-wrap;line-height:1.6}
@@ -124,10 +131,16 @@ fetch('./data.json', {cache: 'no-store'})
       row.className = 'msg-row ' + (m.author === '나(심승보)' ? 'mine' : 'theirs');
       var d = document.createElement('div');
       d.className = 'bubble' + (m.author === 'Muse' ? ' muse' : m.author === '피클' ? ' pickle' : '');
-      d.innerHTML = '<span class="msg-id"></span><span class="who"></span><span class="time"></span><p class="text"></p>';
+      d.innerHTML = '<div class="msg-head"><span class="msg-id"></span><span class="who"></span><span class="time"></span><button type="button" class="fold-btn" aria-expanded="true">접기</button></div><p class="text"></p>';
       if(m.id != null) d.querySelector('.msg-id').textContent = '#' + m.id;
       d.querySelector('.who').textContent = m.author;
       d.querySelector('.time').textContent = m.time || '';
+      var foldBtn = d.querySelector('.fold-btn');
+      foldBtn.addEventListener('click', function(){
+        var collapsed = d.classList.toggle('collapsed');
+        foldBtn.textContent = collapsed ? '펼치기' : '접기';
+        foldBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      });
       if(m.reply_to){
         var q = document.createElement('div');
         q.className = 'reply-quote';
