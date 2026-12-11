@@ -16,7 +16,7 @@ p.sub{color:#666;margin:0 0 20px}
 .month-btn.active{background:#222;color:#fff;border-color:#222}
 .month-btn:focus-visible{outline:2px solid #2456a6;outline-offset:2px}
   .date-jump{display:flex;align-items:center;gap:8px;margin:8px 0 8px;font-size:14px;color:#555}
-  .date-jump input[type=date]{padding:8px 10px;border:1px solid #ccc;border-radius:8px;background:#fff}
+  .date-jump input[type=date]{padding:8px 10px;border:1px solid #ccc;border-radius:8px;background:#fff}.date-jump button{padding:8px 14px;border:1px solid #222;border-radius:8px;background:#222;color:#fff;cursor:pointer}
   .date-jump-msg{font-size:13px;color:#666;margin:0 0 12px;min-height:1.2em}
 .archive-note{font-size:13px;color:#666;margin:10px 0 0}
 .row input:disabled{opacity:.55;cursor:not-allowed}
@@ -117,7 +117,7 @@ input,button{font:inherit}
 <p class="token-msg" id="tokenMsg"></p>
 </div>
 
-<div class="date-jump"><label for="dateJumpInput">날짜로 이동</label><input type="date" id="dateJumpInput"></div>
+<div class="date-jump"><label for="dateJumpInput">날짜로 이동</label><input type="date" id="dateJumpInput"><button id="dateJumpBtn" type="button">이동</button></div>
 <p class="date-jump-msg" id="dateJumpMsg" role="status"></p>
 <div class="month-switcher" role="group" aria-label="월 선택">
 <button type="button" class="month-btn" data-month="2026-11" aria-pressed="false">2026년 11월</button>
@@ -368,7 +368,7 @@ setMonth(initialMonth, false);
     var first=found.querySelector('.msg-row');
     if(first){first.scrollIntoView({behavior:'smooth',block:'start'});}
   }
-  dateJumpInput.addEventListener('change',function(){jumpToDate(dateJumpInput.value);});
+  document.getElementById('dateJumpBtn').addEventListener('click',function(){if(!dateJumpInput.value){dateJumpMsg.textContent='날짜를 먼저 선택해 주세요';return;}jumpToDate(dateJumpInput.value);});
   var _setMonthForDateJump=setMonth;setMonth=function(month,updateUrl){_setMonthForDateJump(month,updateUrl);updateDateJumpRange();};
   updateDateJumpRange();
 // GitHub 토큰은 코드에 넣지 않는다. 처음 한 번 입력해 이 브라우저에만 저장하고,
