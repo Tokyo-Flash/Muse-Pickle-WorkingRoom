@@ -74,7 +74,7 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function renderMentions(text){
   return esc(text).replace(/뮤즈/g, 'Muse').replace(/@?(Muse|피클)/g, '<span class="mention">@$1</span>');
 }
-fetch('./data.json')
+fetch('./data.json', {cache: 'no-store'})
   .then(function(r){ if(!r.ok) throw new Error('data.json을 불러오지 못했어요'); return r.json(); })
   .then(function(data){
     var box = document.getElementById('messages');
