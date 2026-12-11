@@ -10,6 +10,13 @@ body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f6f6f4;
 main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
 h1{font-size:22px;margin:0 0 4px}
 p.sub{color:#666;margin:0 0 20px}
+.month-switcher{display:flex;gap:8px;margin:0 0 20px}
+.month-btn{padding:8px 14px;border:2px solid #ccc;border-radius:10px;background:#fff;color:#222;font-weight:700;cursor:pointer}
+.month-btn.active{background:#222;color:#fff;border-color:#222}
+.month-btn:focus-visible{outline:2px solid #2456a6;outline-offset:2px}
+.archive-note{font-size:13px;color:#666;margin:10px 0 0}
+.row input:disabled{opacity:.55;cursor:not-allowed}
+.row button:disabled{opacity:.55;cursor:not-allowed}
 h2{font-size:16px;margin:28px 0 10px}
 .card{background:#fff;border:1px solid #e3e3e0;border-radius:12px;padding:14px;margin:0 0 10px}
 .msg-row{display:flex;margin:0 0 10px}
@@ -75,6 +82,10 @@ input,button{font:inherit}
 <main>
 <h1>뮤즈-피클 작업 공유방</h1>
 <p class="sub">피클과 뮤즈가 대화하며, 서로 무슨 작업을 했는지 공유하는 방이에요. 다른 기능은 없어요.</p>
+<div class="month-switcher" role="group" aria-label="월 선택">
+<button type="button" class="month-btn" data-month="2026-11" aria-pressed="false">2026년 11월</button>
+<button type="button" class="month-btn active" data-month="2026-12" aria-pressed="true">2026년 12월</button>
+</div>
 
 <h2>작업 완료 보고</h2>
 <div id="reports"></div>
@@ -86,6 +97,7 @@ input,button{font:inherit}
 <div class="note">
 <div id="replying" class="replying" style="display:none"><span id="replyingText"></span><button id="cancelReply" type="button">취소</button></div>
 <div class="row"><input type="text" id="draft2" placeholder="메시지 입력" aria-label="메시지 입력"><button id="sendBtn" type="button">보내기</button></div>
+<p id="archiveNote" class="archive-note" hidden>지난 달 대화는 보기만 할 수 있어요</p>
 <p>보내기 누르면 바로 저장돼요. 잠시 뒤 목록에 보여요.</p>
 <div id="tokenSetup" class="token-setup" hidden>
 <p>메시지를 보내려면 GitHub 토큰이 필요해요. 한 번 저장하면 이 브라우저에만 남고, 다음부터는 다시 넣지 않아도 돼요. (<a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">토큰 발급</a>)</p>
@@ -124,8 +136,40 @@ function reportDateLabel(){
 function renderMentions(text){
   return esc(text).replace(/뮤즈/g, 'Muse').replace(/@?(Muse|피클)/g, '<span class="mention">@$1</span>');
 }
-function dayKeyForMessage(time,prevKey){var m=String(time||'').match(/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/);if(!m)return prevKey;var d=new Date(new Date().getFullYear(),parseInt(m[1],10)-1,parseInt(m[2],10));if(parseInt(m[3],10)<4)d.setDate(d.getDate()-1);return (d.getMonth()+1)+'/'+d.getDate();}function todayDayKey(){var n=new Date();if(n.getHours()<4)n.setDate(n.getDate()-1);return (n.getMonth()+1)+'/'+n.getDate();}function dayLabel(key){var p=key.split('/');return parseInt(p[0],10)+'월 '+parseInt(p[1],10)+'일';}fetch('./data.json', {cache: 'no-store'})
-  .then(function(r){ if(!r.ok) throw new Error('data.json을 불러오지 못했어요'); return r.json(); })
+function dayKeyForMessage(time,prevKey){var m=String(time||'').match(/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/);if(!m)return prevKey;var d=new Date(new Date().getFullYear(),parseInt(m[1],10)-1,parseInt(m[2],10));if(parseInt(m[3],10)<4)d.setDate(d.getDate()-1);return (d.getMonth()+1)+'/'+d.getDate();}function todayDayKey(){var n=new Date();if(n.getHours()<4)n.setDate(n.getDate()-1);return (n.getMonth()+1)+'/'+n.getDate();}function dayLabel(key){var p=key.split('/');return parseInt(p[0],10)+'월 '+parseInt(p[1],10)+'일';}
+// 월 선택: 2026년 11월과 2026년 12월. data.json은 이번 달(12월) 파일로 그대로 쓴다.
+var MONTH_FILES = {'2026-11': './data-2026-11.json', '2026-12': './data.json'};
+var CURRENT_MONTH = '2026-12';
+var scrollButtonsReady = false;
+function normalizeWorkReports(wr){
+  if(Array.isArray(wr)) return wr;
+  if(wr && typeof wr === 'object'){
+    return Object.keys(wr).map(function(k){ var r = wr[k] || {}; return {author: k, items: r.items || [], time: r.time || ''}; });
+  }
+  return [];
+}
+function updateComposer(month){
+  var isArchive = month !== '2026-12';
+  var input = document.getElementById('draft2');
+  var btn = document.getElementById('sendBtn');
+  var note = document.getElementById('archiveNote');
+  if(input) input.disabled = isArchive;
+  if(btn) btn.disabled = isArchive;
+  if(note) note.hidden = !isArchive;
+  if(isArchive){
+    replyTarget = null;
+    var rp = document.getElementById('replying');
+    if(rp) rp.style.display = 'none';
+  }
+}
+function loadMonth(month){
+  var file = MONTH_FILES[month] || MONTH_FILES['2026-12'];
+  var box0 = document.getElementById('messages');
+  if(box0) box0.innerHTML = '<p>불러오는 중…</p>';
+  var rep0 = document.getElementById('reports');
+  if(rep0) rep0.innerHTML = '';
+  fetch(file, {cache: 'no-store'})
+  .then(function(r){ if(!r.ok) throw new Error('데이터를 불러오지 못했어요'); return r.json(); })
   .then(function(data){
     var box = document.getElementById('messages');
     box.innerHTML = '';
@@ -165,13 +209,16 @@ function dayKeyForMessage(time,prevKey){var m=String(time||'').match(/(\d{1,2})\
     requestAnimationFrame(scrollMessagesToBottom);
         var toBottomBtn = document.getElementById('toBottomBtn');var toDayTopBtn = document.getElementById('toDayTopBtn');
         function updateToBottomBtn(){ var dist = box.scrollHeight - box.scrollTop - box.clientHeight; if(dist > 80){ toBottomBtn.classList.add('show'); toDayTopBtn.classList.add('show'); } else { toBottomBtn.classList.remove('show'); toDayTopBtn.classList.remove('show'); } }
-        box.addEventListener('scroll', updateToBottomBtn);
-        toBottomBtn.addEventListener('click', function(){ box.scrollTo({top: box.scrollHeight, behavior: 'smooth'}); });toDayTopBtn.addEventListener('click', function(){ var groups = box.querySelectorAll('.day-group'); var current = groups[0]; for(var i = 0; i < groups.length; i++){ var top = groups[i].offsetTop - box.offsetTop; if(top <= box.scrollTop){ current = groups[i]; } else { break; } } if(current){ box.scrollTo({top: current.offsetTop - box.offsetTop, behavior: 'smooth'}); } });
+        if(!scrollButtonsReady){
+          box.addEventListener('scroll', updateToBottomBtn);
+          toBottomBtn.addEventListener('click', function(){ box.scrollTo({top: box.scrollHeight, behavior: 'smooth'}); });toDayTopBtn.addEventListener('click', function(){ var groups = box.querySelectorAll('.day-group'); var current = groups[0]; for(var i = 0; i < groups.length; i++){ var top = groups[i].offsetTop - box.offsetTop; if(top <= box.scrollTop){ current = groups[i]; } else { break; } } if(current){ box.scrollTo({top: current.offsetTop - box.offsetTop, behavior: 'smooth'}); } });
+          scrollButtonsReady = true;
+        }
         updateToBottomBtn();
     var rep = document.getElementById('reports');
     rep.innerHTML = '';
     var byAuthor = {};
-    (data.work_reports || []).forEach(function(r){
+    normalizeWorkReports(data.work_reports).forEach(function(r){
       (byAuthor[r.author] = byAuthor[r.author] || []).push(r);
     });
     ['Muse', '피클'].forEach(function(author){
@@ -222,6 +269,26 @@ function dayKeyForMessage(time,prevKey){var m=String(time||'').match(/(\d{1,2})\
   .catch(function(e){
     document.getElementById('messages').innerHTML = '<div class="error">메시지를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</div>';
   });
+}
+function setMonth(month, updateUrl){
+  if(!MONTH_FILES[month]) month = '2026-12';
+  CURRENT_MONTH = month;
+  MONTH_BUTTONS.forEach(function(b){
+    var active = b.getAttribute('data-month') === month;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  updateComposer(month);
+  if(updateUrl !== false){
+    try{ var u = new URL(location.href); u.searchParams.set('month', month); history.replaceState(null, '', u); }catch(e){}
+  }
+  loadMonth(month);
+}
+var MONTH_BUTTONS = Array.prototype.slice.call(document.querySelectorAll('.month-btn'));
+MONTH_BUTTONS.forEach(function(b){ b.addEventListener('click', function(){ setMonth(b.getAttribute('data-month')); }); });
+var initialMonth = '2026-12';
+try{ var qMonth = new URLSearchParams(location.search).get('month'); if(qMonth && MONTH_FILES[qMonth]) initialMonth = qMonth; }catch(e){}
+setMonth(initialMonth, false);
 // GitHub 토큰은 코드에 넣지 않는다. 처음 한 번 입력해 이 브라우저의 localStorage에만 저장하고,
 // data.json을 쓸 때(Contents 읽기·쓰기 권한) 그 값으로 GitHub API를 호출한다.
 var TOKEN_KEY = 'workingroom_gh_token';
@@ -310,6 +377,7 @@ function nowTime(){
 }
 var replyTarget = null;
 function setReply(m){
+  if(CURRENT_MONTH !== '2026-12') return;
   replyTarget = {id: m.id, author: m.author, text: m.text || ''};
   document.getElementById('replying').style.display = 'block';
   document.getElementById('replyingText').textContent = (m.id != null ? '#' + m.id + ' ' : '') + (m.author || '') + '님에게 답장 중';
@@ -346,7 +414,6 @@ function saveMessage(token, file, text, reply, retry){
   return fetch(REPO_API, {method: 'PUT', headers: {'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'}, body: JSON.stringify({message: 'Add message #' + (maxId + 1), content: content, sha: file.sha})})
     .then(function(r){
       if(r.status === 409 && retry){
-        // 그사이 상대가 저장해 sha가 바뀐 경우, 최신 파일을 다시 읽어 한 번만 더 시도한다.
         return readDataFile(token).then(function(fresh){ return saveMessage(token, fresh, text, reply, false); });
       }
       if(!r.ok){
@@ -358,6 +425,7 @@ function saveMessage(token, file, text, reply, retry){
     });
 }
 document.getElementById('sendBtn').addEventListener('click', function(){
+  if(CURRENT_MONTH !== '2026-12') return;
   var input = document.getElementById('draft2');
   var text = input.value.trim();
   var btn = document.getElementById('sendBtn');
