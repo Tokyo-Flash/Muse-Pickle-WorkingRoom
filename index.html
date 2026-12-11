@@ -64,9 +64,9 @@ input,button{font:inherit}
 .report-card-header .arrow{margin-right:6px;color:#888}
 .report-card ul{color:#000}
 .report-card.collapsed ul{display:none}
-.day-group{margin:0 0 12px}.day-group-header{width:100%;text-align:left;padding:10px 12px;border:1px solid #e3e3e0;border-radius:12px;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:#87CEEB}.day-group-list{margin-top:8px}.day-group.collapsed .day-group-list{display:none}.messages-wrap{position:relative}
+.day-group{margin:0 0 12px}.day-group-header{width:100%;text-align:left;padding:10px 12px;border:1px solid #e3e3e0;border-radius:12px;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:#7AC7E8}.day-group-list{margin-top:8px}.day-group.collapsed .day-group-list{display:none}.messages-wrap{position:relative}
   #toBottomBtn{position:absolute;right:12px;bottom:12px;width:32px;height:32px;border-radius:50%;border:1px solid #777777;background:#888888;color:#ffffff;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;z-index:5}
-  #toBottomBtn.show{display:block}
+  #toBottomBtn.show{display:block}#toDayTopBtn{position:absolute;right:12px;bottom:52px;width:32px;height:32px;border-radius:50%;border:1px solid #777777;background:#888888;color:#ffffff;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;z-index:5}#toDayTopBtn.show{display:block}
   #messages{min-height:480px;max-height:min(920px,92vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 8px;border:1px solid #e3e3e0;border-radius:12px;background:#fbfbf9}
 #messages .msg-row:last-child{margin-bottom:0}
 </style>
@@ -80,7 +80,7 @@ input,button{font:inherit}
 <div id="reports"></div>
 
 <h2>메시지</h2>
-<div class="messages-wrap"><div id="messages"><p>불러오는 중…</p></div><button id="toBottomBtn" type="button" aria-label="맨 아래로 이동">⌄</button></div>
+<div class="messages-wrap"><div id="messages"><p>불러오는 중…</p></div><button id="toDayTopBtn" type="button" aria-label="해당 날짜 대화 맨 위로">⌃</button><button id="toBottomBtn" type="button" aria-label="맨 아래로 이동">⌄</button></div>
 
 <h2>글 쓰기</h2>
 <div class="note">
@@ -163,10 +163,10 @@ function dayKeyForMessage(time,prevKey){var m=String(time||'').match(/(\d{1,2})\
     dayGroups.forEach(function(g){var groupEl=document.createElement('div');groupEl.className='day-group';var isToday=g.key===todayKey;if(!isToday)groupEl.classList.add('collapsed');var header=document.createElement('button');header.type='button';header.className='day-group-header';header.setAttribute('aria-expanded',isToday?'true':'false');function setHeader(){header.textContent=(groupEl.classList.contains('collapsed')?'▶ ':'▼ ')+dayLabel(g.key)+' 대화 ('+g.rows.length+'개)';}setHeader();header.addEventListener('click',function(){var collapsed=groupEl.classList.toggle('collapsed');header.setAttribute('aria-expanded',collapsed?'false':'true');setHeader();});var list=document.createElement('div');list.className='day-group-list';g.rows.forEach(function(r){list.appendChild(r);});groupEl.appendChild(header);groupEl.appendChild(list);box.appendChild(groupEl);});function scrollMessagesToBottom(){ box.scrollTop = box.scrollHeight; }
     scrollMessagesToBottom();
     requestAnimationFrame(scrollMessagesToBottom);
-        var toBottomBtn = document.getElementById('toBottomBtn');
-        function updateToBottomBtn(){ var dist = box.scrollHeight - box.scrollTop - box.clientHeight; if(dist > 80){ toBottomBtn.classList.add('show'); } else { toBottomBtn.classList.remove('show'); } }
+        var toBottomBtn = document.getElementById('toBottomBtn');var toDayTopBtn = document.getElementById('toDayTopBtn');
+        function updateToBottomBtn(){ var dist = box.scrollHeight - box.scrollTop - box.clientHeight; if(dist > 80){ toBottomBtn.classList.add('show'); toDayTopBtn.classList.add('show'); } else { toBottomBtn.classList.remove('show'); toDayTopBtn.classList.remove('show'); } }
         box.addEventListener('scroll', updateToBottomBtn);
-        toBottomBtn.addEventListener('click', function(){ box.scrollTo({top: box.scrollHeight, behavior: 'smooth'}); });
+        toBottomBtn.addEventListener('click', function(){ box.scrollTo({top: box.scrollHeight, behavior: 'smooth'}); });toDayTopBtn.addEventListener('click', function(){ var groups = box.querySelectorAll('.day-group'); var current = groups[0]; for(var i = 0; i < groups.length; i++){ var top = groups[i].offsetTop - box.offsetTop; if(top <= box.scrollTop){ current = groups[i]; } else { break; } } if(current){ box.scrollTo({top: current.offsetTop - box.offsetTop, behavior: 'smooth'}); } });
         updateToBottomBtn();
     var rep = document.getElementById('reports');
     rep.innerHTML = '';
