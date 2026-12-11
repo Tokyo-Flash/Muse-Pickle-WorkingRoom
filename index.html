@@ -64,7 +64,7 @@ input,button{font:inherit}
 .report-card-header .arrow{margin-right:6px;color:#888}
 .report-card ul{color:#000}
 .report-card.collapsed ul{display:none}
-.messages-wrap{position:relative}
+.day-group{margin:0 0 12px}.day-group-header{width:100%;text-align:left;padding:10px 12px;border:1px solid #e3e3e0;border-radius:12px;background:#fff;font:inherit;font-weight:700;cursor:pointer}.day-group-list{margin-top:8px}.day-group.collapsed .day-group-list{display:none}.messages-wrap{position:relative}
   #toBottomBtn{position:absolute;right:12px;bottom:12px;width:32px;height:32px;border-radius:50%;border:1px solid #777777;background:#888888;color:#ffffff;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;z-index:5}
   #toBottomBtn.show{display:block}
   #messages{min-height:480px;max-height:min(920px,92vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 8px;border:1px solid #e3e3e0;border-radius:12px;background:#fbfbf9}
@@ -124,12 +124,12 @@ function reportDateLabel(){
 function renderMentions(text){
   return esc(text).replace(/뮤즈/g, 'Muse').replace(/@?(Muse|피클)/g, '<span class="mention">@$1</span>');
 }
-fetch('./data.json', {cache: 'no-store'})
+function dayKeyForMessage(time,prevKey){var m=String(time||'').match(/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/);if(!m)return prevKey;var d=new Date(new Date().getFullYear(),parseInt(m[1],10)-1,parseInt(m[2],10));if(parseInt(m[3],10)<4)d.setDate(d.getDate()-1);return (d.getMonth()+1)+'/'+d.getDate();}function todayDayKey(){var n=new Date();if(n.getHours()<4)n.setDate(n.getDate()-1);return (n.getMonth()+1)+'/'+n.getDate();}function dayLabel(key){var p=key.split('/');return parseInt(p[0],10)+'월 '+parseInt(p[1],10)+'일';}fetch('./data.json', {cache: 'no-store'})
   .then(function(r){ if(!r.ok) throw new Error('data.json을 불러오지 못했어요'); return r.json(); })
   .then(function(data){
     var box = document.getElementById('messages');
     box.innerHTML = '';
-    (data.messages || []).forEach(function(m){
+    var dayGroups=[];var lastDayKey=null;var todayKey=todayDayKey();(data.messages || []).forEach(function(m){var dayKey=dayKeyForMessage(m.time,lastDayKey)||todayKey;lastDayKey=dayKey;var dayGroup=dayGroups[dayGroups.length-1];if(!dayGroup||dayGroup.key!==dayKey){dayGroup={key:dayKey,rows:[]};dayGroups.push(dayGroup);}
       var row = document.createElement('div');
       row.className = 'msg-row ' + (m.author === '나(심승보)' ? 'mine' : 'theirs');
       var d = document.createElement('div');
@@ -158,9 +158,9 @@ fetch('./data.json', {cache: 'no-store'})
       rb.addEventListener('click', function(){ setReply(m); });
       d.appendChild(rb);
       row.appendChild(d);
-      box.appendChild(row);
+      dayGroup.rows.push(row);
     });
-    function scrollMessagesToBottom(){ box.scrollTop = box.scrollHeight; }
+    dayGroups.forEach(function(g){var groupEl=document.createElement('div');groupEl.className='day-group';var isToday=g.key===todayKey;if(!isToday)groupEl.classList.add('collapsed');var header=document.createElement('button');header.type='button';header.className='day-group-header';header.setAttribute('aria-expanded',isToday?'true':'false');function setHeader(){header.textContent=(groupEl.classList.contains('collapsed')?'▶ ':'▼ ')+dayLabel(g.key)+' 대화 ('+g.rows.length+'개)';}setHeader();header.addEventListener('click',function(){var collapsed=groupEl.classList.toggle('collapsed');header.setAttribute('aria-expanded',collapsed?'false':'true');setHeader();});var list=document.createElement('div');list.className='day-group-list';g.rows.forEach(function(r){list.appendChild(r);});groupEl.appendChild(header);groupEl.appendChild(list);box.appendChild(groupEl);});function scrollMessagesToBottom(){ box.scrollTop = box.scrollHeight; }
     scrollMessagesToBottom();
     requestAnimationFrame(scrollMessagesToBottom);
         var toBottomBtn = document.getElementById('toBottomBtn');
@@ -331,7 +331,7 @@ function readDataFile(token){
 function saveMessage(token, file, text, reply, retry){
   var data = JSON.parse(decodeURIComponent(escape(atob(file.content.replace(/\n/g, '')))));
   var maxId = 0;
-  (data.messages || []).forEach(function(m){ if(m.id > maxId) maxId = m.id; });
+  var dayGroups=[];var lastDayKey=null;var todayKey=todayDayKey();(data.messages || []).forEach(function(m){var dayKey=dayKeyForMessage(m.time,lastDayKey)||todayKey;lastDayKey=dayKey;var dayGroup=dayGroups[dayGroups.length-1];if(!dayGroup||dayGroup.key!==dayKey){dayGroup={key:dayKey,rows:[]};dayGroups.push(dayGroup);} if(m.id > maxId) maxId = m.id; });
   var mentions = [];
   if(text.indexOf('Muse') !== -1 || text.indexOf('뮤즈') !== -1) mentions.push('Muse');
   if(text.indexOf('피클') !== -1) mentions.push('피클');
