@@ -77,7 +77,7 @@ input,button{font:inherit}
 .report-card-header{width:100%;text-align:left;padding:0;border:0;background:none;font:inherit;color:#000;cursor:pointer}
 .report-card-header .arrow{margin-right:6px;color:#888}
 .report-card ul{color:#000}
-.report-card.collapsed ul{display:none}
+.report-card.collapsed ul{display:none}.report-items{padding-left:0}.report-item{list-style:none;border:1px solid #e3e3e0;border-radius:8px;padding:8px 10px;margin:8px 0 0}.report-item-head{display:flex;align-items:center;gap:6px}.report-item-icon{flex:none;color:#888;font-size:12px}.report-item-preview{flex:1;line-height:1.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.report-item-body{margin:8px 0 0;white-space:pre-wrap;line-height:1.6}.report-item.collapsed .report-item-body{display:none}.report-item:not(.collapsed) .report-item-preview{display:none}.report-item-btn{flex:none;padding:1px 8px;border:1px solid #e8e8e4;border-radius:6px;background:#fff;color:#999;font-size:11px;line-height:1.7;cursor:pointer}.report-item-btn:hover{color:#555;border-color:#d5d5d0}
 .day-group{margin:0 0 12px}.day-group-header{width:100%;text-align:left;padding:10px 12px;border:1px solid #e3e3e0;border-radius:12px;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:#7AC7E8}.day-group-list{margin-top:8px}.day-group.collapsed .day-group-list{display:none}.messages-wrap{position:relative}
   #toBottomBtn{position:absolute;right:12px;bottom:12px;width:32px;height:32px;border-radius:50%;border:1px solid #777777;background:#888888;color:#ffffff;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;z-index:5}
   #toBottomBtn.show{display:block}#toDayTopBtn{position:absolute;right:12px;bottom:52px;width:32px;height:32px;border-radius:50%;border:1px solid #777777;background:#888888;color:#ffffff;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;z-index:5}#toDayTopBtn.show{display:block}
@@ -288,10 +288,10 @@ function updateComposer(month){
         h.querySelector('.who').textContent = reportDateLabel();
         if(r.time){ h.title = '보고 시각: ' + r.time; }
         h.querySelector('.time').textContent = (r.items || []).length + '개';
-        var ul = document.createElement('ul');
+        var ul = document.createElement('ul');ul.className='report-items';
         (r.items || []).forEach(function(it){
-          var li = document.createElement('li');
-          li.textContent = it;
+          var li=document.createElement('li');li.className='report-item collapsed';var head=document.createElement('div');head.className='report-item-head';var icon=document.createElement('span');icon.className='report-item-icon';icon.textContent='▶';var preview=document.createElement('span');preview.className='report-item-preview';var firstLine=String(it).split('')[0];preview.textContent=firstLine.length>60?firstLine.slice(0,60)+'…':firstLine;var btn=document.createElement('button');btn.type='button';btn.className='report-item-btn';btn.textContent='펼치기';btn.setAttribute('aria-label','보고 항목 펼치기');btn.setAttribute('aria-expanded','false');head.appendChild(icon);head.appendChild(preview);head.appendChild(btn);li.appendChild(head);
+          var body=document.createElement('div');body.className='report-item-body';body.textContent=it;li.appendChild(body);btn.addEventListener('click',function(){var collapsed=li.classList.toggle('collapsed');icon.textContent=collapsed?'▶':'▼';btn.textContent=collapsed?'펼치기':'접기';btn.setAttribute('aria-label',collapsed?'보고 항목 펼치기':'보고 항목 접기');btn.setAttribute('aria-expanded',collapsed?'false':'true');});
           ul.appendChild(li);
         });
         h.addEventListener('click', function(){
