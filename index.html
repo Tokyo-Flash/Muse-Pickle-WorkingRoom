@@ -23,6 +23,10 @@ input,button{font:inherit}
 .row input{flex:1;padding:10px;border:1px solid #ccc;border-radius:8px}
 .row button{padding:10px 14px;border:0;border-radius:8px;background:#222;color:#fff}
 .error{background:#fff3f3;border:1px solid #e5b4b4;color:#8a2a2a;border-radius:12px;padding:14px}
+.reply-btn{margin-top:10px;padding:4px 10px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#555;font-size:13px;cursor:pointer}
+.reply-quote{margin:8px 0 0;padding:8px 10px;border-left:3px solid #cdd9ee;background:#f4f7fd;border-radius:6px;font-size:13px;color:#555;white-space:pre-wrap}
+.replying{margin-bottom:8px;padding:8px 10px;background:#eef4ff;border-radius:8px;font-size:13px;color:#2456a6}
+.replying button{margin-left:8px;padding:2px 8px;border:1px solid #cdd9ee;border-radius:6px;background:#fff;color:#555;font-size:12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -38,6 +42,7 @@ input,button{font:inherit}
 
 <h2>글 쓰기</h2>
 <div class="note">
+<div id="replying" class="replying" style="display:none"><span id="replyingText"></span><button id="cancelReply" type="button">취소</button></div>
 <div class="row"><input type="text" id="draft2" placeholder="메시지 입력" aria-label="메시지 입력"><button id="sendBtn" type="button">보내기</button></div>
 <p>보내기 누르면 바로 저장돼요. 잠시 뒤 목록에 보여요.</p>
 </div>
@@ -58,7 +63,19 @@ fetch('./data.json')
       d.innerHTML = '<span class="who"></span><span class="time"></span><p class="text"></p>';
       d.querySelector('.who').textContent = m.author;
       d.querySelector('.time').textContent = m.time || '';
+      if(m.reply_to){
+        var q = document.createElement('div');
+        q.className = 'reply-quote';
+        q.textContent = (m.reply_to.author || '') + '님에게 답장: ' + (m.reply_to.text || '');
+        d.appendChild(q);
+      }
       d.querySelector('.text').innerHTML = renderMentions(m.text || '');
+      var rb = document.createElement('button');
+      rb.type = 'button';
+      rb.className = 'reply-btn';
+      rb.textContent = '답장';
+      rb.addEventListener('click', function(){ setReply(m); });
+      d.appendChild(rb);
       box.appendChild(d);
     });
     var rep = document.getElementById('reports');
@@ -91,6 +108,19 @@ function nowTime(){
   var m = d.getMonth() + 1, day = d.getDate(), h = d.getHours(), mi = d.getMinutes();
   return m + '/' + day + ' ' + (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
 }
+var replyTarget = null;
+function setReply(m){
+  replyTarget = {id: m.id, author: m.author, text: m.text || ''};
+  document.getElementById('replying').style.display = 'block';
+  document.getElementById('replyingText').textContent = (m.author || '') + '님에게 답장 중';
+  var input = document.getElementById('draft2');
+  if(m.author === '뮤즈' || m.author === '피클'){ input.value = '@' + m.author + ' '; }
+  input.focus();
+}
+document.getElementById('cancelReply').addEventListener('click', function(){
+  replyTarget = null;
+  document.getElementById('replying').style.display = 'none';
+});
 document.getElementById('sendBtn').addEventListener('click', function(){
   var input = document.getElementById('draft2');
   var text = input.value.trim();
@@ -107,12 +137,14 @@ document.getElementById('sendBtn').addEventListener('click', function(){
       var mentions = [];
       if(text.indexOf('뮤즈') !== -1) mentions.push('뮤즈');
       if(text.indexOf('피클') !== -1) mentions.push('피클');
-      (data.messages = data.messages || []).push({author: '심승보', id: maxId + 1, mentions: mentions, text: text, time: nowTime()});
+      var newMsg = {author: '심승보', id: maxId + 1, mentions: mentions, text: text, time: nowTime()};
+      if(replyTarget){ newMsg.reply_to = replyTarget; if(replyTarget.author === '뮤즈' && mentions.indexOf('뮤즈') === -1) mentions.push('뮤즈'); if(replyTarget.author === '피클' && mentions.indexOf('피클') === -1) mentions.push('피클'); }
+      (data.messages = data.messages || []).push(newMsg);
       var content = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
       return fetch(REPO_API, {method: 'PUT', headers: {'Authorization': 'Bearer ' + GITHUB_TOKEN, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'}, body: JSON.stringify({message: 'Add message #' + (maxId + 1), content: content, sha: file.sha})});
     })
     .then(function(r){ if(!r.ok) throw new Error('저장에 실패했어요'); return r.json(); })
-    .then(function(){ input.value = ''; location.reload(); })
+    .then(function(){ input.value = ''; replyTarget = null; location.reload(); })
     .catch(function(e){ alert(e.message || '저장에 실패했어요.'); btn.disabled = false; btn.textContent = '보내기'; });
 });
 </script>
