@@ -12,6 +12,16 @@ h1{font-size:22px;margin:0 0 4px}
 p.sub{color:#666;margin:0 0 20px}
 h2{font-size:16px;margin:28px 0 10px}
 .card{background:#fff;border:1px solid #e3e3e0;border-radius:12px;padding:14px;margin:0 0 10px}
+.msg-row{display:flex;margin:0 0 10px}
+.msg-row.mine{justify-content:flex-end}
+.msg-row.theirs{justify-content:flex-start}
+.bubble{max-width:80%;border-radius:12px;padding:12px 14px}
+.msg-row.mine .bubble{background:#222;color:#fff}
+.msg-row.theirs .bubble{background:#fff;border:1px solid #e3e3e0;color:#222}
+.msg-row.mine .time{color:#bbb}
+.msg-row.theirs .time{color:#888}
+.msg-row.mine .reply-btn{background:transparent;border-color:#555;color:#ddd}
+.msg-row.mine .reply-quote{background:rgba(255,255,255,.12);border-left-color:#888;color:#eee}
 .who{font-weight:700}
 .time{color:#888;font-size:13px;margin-left:8px}
 .text{margin:8px 0 0;white-space:pre-wrap;line-height:1.6}
@@ -58,8 +68,10 @@ fetch('./data.json')
     var box = document.getElementById('messages');
     box.innerHTML = '';
     (data.messages || []).forEach(function(m){
+      var row = document.createElement('div');
+      row.className = 'msg-row ' + (m.author === '나(심승보)' ? 'mine' : 'theirs');
       var d = document.createElement('div');
-      d.className = 'card';
+      d.className = 'bubble';
       d.innerHTML = '<span class="who"></span><span class="time"></span><p class="text"></p>';
       d.querySelector('.who').textContent = m.author;
       d.querySelector('.time').textContent = m.time || '';
@@ -76,7 +88,8 @@ fetch('./data.json')
       rb.textContent = '답장';
       rb.addEventListener('click', function(){ setReply(m); });
       d.appendChild(rb);
-      box.appendChild(d);
+      row.appendChild(d);
+      box.appendChild(row);
     });
     var rep = document.getElementById('reports');
     rep.innerHTML = '';
