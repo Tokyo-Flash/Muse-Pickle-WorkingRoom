@@ -83,9 +83,8 @@ function datePartsIn(tz, now){
 function reportDateLabel(){
   var now = new Date();
   try{
-    var tz = 'Asia/Shanghai';
-    var seoul = datePartsIn('Asia/Seoul', now);
-    if((seoul.year + '-' + seoul.month + '-' + seoul.day) >= TZ_SWITCH_DATE){ tz = 'Asia/Seoul'; }
+    var sh = datePartsIn('Asia/Shanghai', now);
+    var tz = ((sh.year + '-' + sh.month + '-' + sh.day) >= TZ_SWITCH_DATE) ? 'Asia/Seoul' : 'Asia/Shanghai';
     var p = datePartsIn(tz, now);
     return parseInt(p.month, 10) + '월 ' + parseInt(p.day, 10) + '일';
   }catch(e){
