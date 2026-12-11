@@ -72,6 +72,7 @@ input,button{font:inherit}
 .report-group-header{width:100%;text-align:left;padding:10px 12px;border:1px solid #e3e3e0;border-radius:12px;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:#000}
 .report-group-header.muse{background:#EADFCB}
 .report-group-header.pickle{background:#D2E9F7}
+.report-group-header.assistant{background:#D9EAD3}
 .report-list{margin-top:8px}
 .report-card{background:#fff;border:1px solid #e3e3e0;border-radius:12px;padding:12px 14px;margin:0 0 8px}
 .report-card-header{width:100%;text-align:left;padding:0;border:0;background:none;font:inherit;color:#000;cursor:pointer}
@@ -262,14 +263,14 @@ function updateComposer(month){
     normalizeWorkReports(data.work_reports).forEach(function(r){
       (byAuthor[r.author] = byAuthor[r.author] || []).push(r);
     });
-    ['Muse', '피클'].forEach(function(author){
+    ['Muse', '피클', '보조 뮤즈'].forEach(function(author){
       var list = (byAuthor[author] || []).filter(function(r){ return (r.items || []).length; }).slice(-5).reverse();
       if(!list.length) return;
       var group = document.createElement('div');
       group.className = 'report-group';
       var gh = document.createElement('button');
       gh.type = 'button';
-      gh.className = 'report-group-header ' + (author === 'Muse' ? 'muse' : 'pickle');
+      gh.className = 'report-group-header ' + (author === 'Muse' ? 'muse' : author === '피클' ? 'pickle' : 'assistant');
       gh.textContent = '▼ ' + author + '의 작업 완료 보고 (' + list.length + '개)';
       var glist = document.createElement('div');
       glist.className = 'report-list';
