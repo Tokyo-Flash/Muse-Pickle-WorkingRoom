@@ -37,6 +37,15 @@ input,button{font:inherit}
 .reply-quote{margin:8px 0 0;padding:8px 10px;border-left:3px solid #cdd9ee;background:#f4f7fd;border-radius:6px;font-size:13px;color:#555;white-space:pre-wrap}
 .replying{margin-bottom:8px;padding:8px 10px;background:#eef4ff;border-radius:8px;font-size:13px;color:#2456a6}
 .replying button{margin-left:8px;padding:2px 8px;border:1px solid #cdd9ee;border-radius:6px;background:#fff;color:#555;font-size:12px;cursor:pointer}
+.report-group{margin:0 0 12px}
+.report-group-header{width:100%;text-align:left;padding:10px 12px;border:1px solid #e3e3e0;border-radius:12px;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.report-group-header.muse{background:#EADFCB}
+.report-group-header.pickle{background:#D2E9F7}
+.report-list{margin-top:8px}
+.report-card{background:#fff;border:1px solid #e3e3e0;border-radius:12px;padding:12px 14px;margin:0 0 8px}
+.report-card-header{width:100%;text-align:left;padding:0;border:0;background:none;font:inherit;cursor:pointer}
+.report-card-header .arrow{margin-right:6px;color:#888}
+.report-card.collapsed ul{display:none}
 </style>
 </head>
 <body>
@@ -93,22 +102,52 @@ fetch('./data.json')
     });
     var rep = document.getElementById('reports');
     rep.innerHTML = '';
+    var byAuthor = {};
     (data.work_reports || []).forEach(function(r){
-      var d = document.createElement('div');
-      d.className = 'card';
-      var h = document.createElement('div');
-      h.innerHTML = '<span class="who"></span><span class="time"></span>';
-      h.querySelector('.who').textContent = r.author + '의 작업 완료 보고';
-      h.querySelector('.time').textContent = r.time || '';
-      d.appendChild(h);
-      var ul = document.createElement('ul');
-      (r.items || []).forEach(function(it){
-        var li = document.createElement('li');
-        li.textContent = it;
-        ul.appendChild(li);
+      (byAuthor[r.author] = byAuthor[r.author] || []).push(r);
+    });
+    ['Muse', '피클'].forEach(function(author){
+      var list = (byAuthor[author] || []).slice(-5).reverse();
+      if(!list.length) return;
+      var group = document.createElement('div');
+      group.className = 'report-group';
+      var gh = document.createElement('button');
+      gh.type = 'button';
+      gh.className = 'report-group-header ' + (author === 'Muse' ? 'muse' : 'pickle');
+      gh.textContent = '▼ ' + author + '의 작업 완료 보고 (' + list.length + '개)';
+      var glist = document.createElement('div');
+      glist.className = 'report-list';
+      gh.addEventListener('click', function(){
+        var open = glist.style.display !== 'none';
+        glist.style.display = open ? 'none' : '';
+        gh.textContent = (open ? '▶ ' : '▼ ') + author + '의 작업 완료 보고 (' + list.length + '개)';
       });
-      d.appendChild(ul);
-      rep.appendChild(d);
+      list.forEach(function(r){
+        var d = document.createElement('div');
+        d.className = 'report-card';
+        var h = document.createElement('button');
+        h.type = 'button';
+        h.className = 'report-card-header';
+        h.innerHTML = '<span class="arrow">▼</span><span class="who"></span><span class="time"></span>';
+        h.querySelector('.who').textContent = r.time || '';
+        h.querySelector('.time').textContent = (r.items || []).length + '개';
+        var ul = document.createElement('ul');
+        (r.items || []).forEach(function(it){
+          var li = document.createElement('li');
+          li.textContent = it;
+          ul.appendChild(li);
+        });
+        h.addEventListener('click', function(){
+          var collapsed = d.classList.toggle('collapsed');
+          h.querySelector('.arrow').textContent = collapsed ? '▶' : '▼';
+        });
+        d.appendChild(h);
+        d.appendChild(ul);
+        glist.appendChild(d);
+      });
+      group.appendChild(gh);
+      group.appendChild(glist);
+      rep.appendChild(group);
     });
   })
   .catch(function(e){
