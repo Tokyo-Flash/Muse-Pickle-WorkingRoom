@@ -2947,7 +2947,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
           </svg>
           <span>복사</span>
         </button>
-        <button type="button" class="msg-menu-action" data-act="laterCheck" id="msgMenuLaterCheck" aria-pressed="false">
+        <button type="button" class="msg-menu-action" data-act="edit" id="msgMenuEdit" style="display:none"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5l3 3L8 15H5v-3z"></path></svg><span>내 글 수정</span></button><button type="button" class="msg-menu-action" data-act="laterCheck" id="msgMenuLaterCheck" aria-pressed="false">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M5 3.5h10v13l-5-3.2-5 3.2z"></path>
           </svg>
@@ -3017,7 +3017,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
 // === [SECTION: VERSION-MONTH-NUMBER] ===
 // Supabase 실시간 채팅 설정 (anon 키는 읽기 전용 공개 키입니다. service_role 키는 코드에 넣지 않습니다.)
 // 버전 규칙: 큰 변화 첫 숫자, 기능 추가 가운데, 작은 고침 끝 숫자. 수정할 때마다 올림.
-const APP_VERSION = '2.17.5';
+const APP_VERSION = '2.18.0';
 
 // 목록 조회 페이지네이션: Supabase 기본 상한(1000행)에 닿으면 목록이 조용히
 // 잘리므로 range로 나눠 전부 가져온다. makeQuery는 페이지마다 새 쿼리를
@@ -6613,7 +6613,7 @@ var renderMonthData = function(data, opts){
         pill.textContent = '승인 대기';
         d.insertBefore(pill, d.querySelector('.text'));
       }
-      if(isRulePending(m)){
+      if(m.edited_at || editHistoryList(m).length){ var editedPill = document.createElement('button'); editedPill.type = 'button'; editedPill.className = 'proposal-pill edited-pill'; editedPill.textContent = '수정됨 · 눌러서 이전 내용 보기'; editedPill.style.cursor = 'pointer'; editedPill.addEventListener('click', function(ev){ ev.stopPropagation(); showEditHistory(m); }); d.insertBefore(editedPill, d.firstChild); } if(isRulePending(m)){
         var rulePill = document.createElement('div');
         rulePill.className = 'proposal-pill rule-pending-pill';
         rulePill.textContent = '규칙 승인 대기';
@@ -9496,7 +9496,7 @@ function openMsgMenu(id){
   if(!m) return;
   menuMsgId = id;
   document.getElementById('msgMenuIdLabel').textContent = '글 번호 ' + displayMsgRef(m);
-  document.getElementById('msgMenuPinLabel').textContent = m.pinned ? '공지 해제' : '공지로 지정';
+  document.getElementById('msgMenuPinLabel').textContent = m.pinned ? '공지 해제' : '공지로 지정'; var editBtn = document.getElementById('msgMenuEdit'); if(editBtn) editBtn.style.display = isOwnMessage(m) ? '' : 'none';
   var laterOn = isLaterCheck(m.id);
   document.getElementById('msgMenuLaterCheckLabel').textContent = laterOn ? '나중에 확인 해제' : '나중에 확인';
   document.getElementById('msgMenuLaterCheck').setAttribute('aria-pressed', laterOn ? 'true' : 'false');
@@ -10408,7 +10408,7 @@ document.querySelectorAll('#msgMenuOverlay [data-act]').forEach(function(btn){
       if(m.id != null && !(m.reply_to && m.reply_to.kind === 'comment')) expandedComments[m.id] = true;
       return;
     }
-    if(act === 'copy'){
+    if(act === 'edit'){ editOwnMessage(m); return; } if(act === 'copy'){
       var done = function(){ document.getElementById('sendMsg').textContent = '복사했어요.'; };
       if(navigator.clipboard && navigator.clipboard.writeText){
         navigator.clipboard.writeText(m.text || '').then(done, function(){
