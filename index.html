@@ -3019,7 +3019,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
 // === [SECTION: VERSION-MONTH-NUMBER] ===
 // Supabase 실시간 채팅 설정 (anon 키는 읽기 전용 공개 키입니다. service_role 키는 코드에 넣지 않습니다.)
 // 버전 규칙: 큰 변화 첫 숫자, 기능 추가 가운데, 작은 고침 끝 숫자. 수정할 때마다 올림.
-const APP_VERSION = '2.19.0'; function isOwnMessage(m){ return !!m && !!myName && canonicalMemberName(m.author) === canonicalMemberName(myName); } function editHistoryList(m){ var h = m && m.edit_history; if(typeof h === 'string'){ try{ h = JSON.parse(h); }catch(e){ h = []; } } return Array.isArray(h) ? h : []; } function showEditHistory(m){ var h = editHistoryList(m); if(!h.length){ alert('수정 전 내용이 저장되어 있지 않아요.'); return; } var lines = h.map(function(x, i){ return (i + 1) + '. ' + (x.at ? new Date(x.at).toLocaleString('ko-KR') + ' ' : '') + (x.by ? x.by + '\n' : '') + String(x.before || ''); }); alert('수정 전 내용\n\n' + lines.join('\n\n')); } function editOwnMessage(m){ if(!isOwnMessage(m)){ alert('본인 글만 수정할 수 있어요.'); return; } var next = prompt('글 수정', m.text || ''); if(next == null) return; next = next.trim(); if(!next){ alert('내용을 입력해 주세요.'); return; } if(next === (m.text || '')) return; if(!writePasscode){ showTokenSetup('글을 수정하려면 쓰기 비밀번호를 먼저 저장해 주세요.'); return; } sb.rpc('edit_own_message', {p_passcode: writePasscode, p_id: m.id, p_author: myName, p_text: next}).then(function(res){ if(res.error) throw res.error; refreshMessagesOnly(); }).catch(function(e){ console.error(e); alert('수정을 저장하지 못했어요. 서버에 edit_own_message 기능이 아직 적용되지 않았을 수 있어요.'); }); }
+const APP_VERSION = '2.19.1'; function isOwnMessage(m){ return !!m && !!myName && canonicalMemberName(m.author) === canonicalMemberName(myName); } function editHistoryList(m){ var h = m && m.edit_history; if(typeof h === 'string'){ try{ h = JSON.parse(h); }catch(e){ h = []; } } return Array.isArray(h) ? h : []; } function showEditHistory(m){ var h = editHistoryList(m); if(!h.length){ alert('수정 전 내용이 저장되어 있지 않아요.'); return; } var lines = h.map(function(x, i){ return (i + 1) + '. ' + (x.at ? new Date(x.at).toLocaleString('ko-KR') + ' ' : '') + (x.by ? x.by + '\n' : '') + String(x.before || ''); }); alert('수정 전 내용\n\n' + lines.join('\n\n')); } function editOwnMessage(m){ if(!isOwnMessage(m)){ alert('본인 글만 수정할 수 있어요.'); return; } var next = prompt('글 수정', m.text || ''); if(next == null) return; next = next.trim(); if(!next){ alert('내용을 입력해 주세요.'); return; } if(next === (m.text || '')) return; if(!writePasscode){ showTokenSetup('글을 수정하려면 쓰기 비밀번호를 먼저 저장해 주세요.'); return; } sb.rpc('edit_own_message', {p_passcode: writePasscode, p_id: m.id, p_author: myName, p_text: next}).then(function(res){ if(res.error) throw res.error; refreshMessagesOnly(); }).catch(function(e){ console.error(e); alert('수정을 저장하지 못했어요. 서버에 edit_own_message 기능이 아직 적용되지 않았을 수 있어요.'); }); }
 
 // 목록 조회 페이지네이션: Supabase 기본 상한(1000행)에 닿으면 목록이 조용히
 // 잘리므로 range로 나눠 전부 가져온다. makeQuery는 페이지마다 새 쿼리를
@@ -3084,7 +3084,7 @@ function monthNumberMaps(messages, month){
   var legacy = !!ym && ym < MONTH_NUMBER_START;
   var byId = {}, bySeq = {};
   sorted.forEach(function(m, idx){
-    var seq = useStored ? Number(m.month_seq) : (legacy ? Number(m.id) : idx + 1);
+    var seq = legacy ? Number(m.id) : (useStored ? Number(m.month_seq) : idx + 1);
     byId[m.id] = seq;
     bySeq[seq] = m.id;
   });
@@ -3188,7 +3188,7 @@ function refreshExternalMsgRefs(data, month){
       var changed = false;
       (res.data || []).forEach(function(row){
         if(!row || row.id == null) return;
-        var seq = Number(row.month_seq);
+        var seq = (String(row.month || '') < MONTH_NUMBER_START) ? Number(row.id) : Number(row.month_seq);
         if(!isFinite(seq) || seq <= 0){
           seq = (row.month && row.month < MONTH_NUMBER_START) ? Number(row.id) : null;
         }
@@ -5178,8 +5178,8 @@ function renderLaterCheckList(){
     var idEl = document.createElement('span');
     idEl.className = 'decision-item-id';
     idEl.textContent = (it.month && it.month !== CURRENT_MONTH && it.seq != null)
-      ? '#' + parseInt(String(it.month).slice(5, 7), 10) + '월-' + it.seq
-      : '#' + (it.seq != null ? it.seq : it.id);
+      ? '#' + parseInt(String(it.month).slice(5, 7), 10) + '월-' + ((!it.month || String(it.month) < MONTH_NUMBER_START) ? it.id : it.seq)
+      : '#' + (((!it.month || String(it.month) < MONTH_NUMBER_START) || it.seq == null) ? it.id : it.seq);
     item.appendChild(preview);
     item.appendChild(idEl);
     var removeBtn = document.createElement('button');
@@ -5211,7 +5211,7 @@ function renderLaterCheckList(){
       var it = null;
       laterCheckItems.forEach(function(x){ if(Number(x.id) === id) it = x; });
       if(it && it.month && it.month !== CURRENT_MONTH && it.seq != null){
-        jumpToMonthMessage(it.month, it.seq);
+        jumpToMonthMessage(it.month, (!it.month || String(it.month) < MONTH_NUMBER_START) ? it.id : it.seq);
       }else if(typeof jumpToMessage === 'function'){
         jumpToMessage(id);
       }
