@@ -3019,7 +3019,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
 // === [SECTION: VERSION-MONTH-NUMBER] ===
 // Supabase 실시간 채팅 설정 (anon 키는 읽기 전용 공개 키입니다. service_role 키는 코드에 넣지 않습니다.)
 // 버전 규칙: 큰 변화 첫 숫자, 기능 추가 가운데, 작은 고침 끝 숫자. 수정할 때마다 올림.
-const APP_VERSION = '2.19.2'; function isOwnMessage(m){ return !!m && !!myName && canonicalMemberName(m.author) === canonicalMemberName(myName); } function editHistoryList(m){ var h = m && m.edit_history; if(typeof h === 'string'){ try{ h = JSON.parse(h); }catch(e){ h = []; } } return Array.isArray(h) ? h : []; } function showEditHistory(m){ var h = editHistoryList(m); if(!h.length){ alert('수정 전 내용이 저장되어 있지 않아요.'); return; } var lines = h.map(function(x, i){ return (i + 1) + '. ' + (x.at ? new Date(x.at).toLocaleString('ko-KR') + ' ' : '') + (x.by ? x.by + '\n' : '') + String(x.before || ''); }); alert('수정 전 내용\n\n' + lines.join('\n\n')); } function editOwnMessage(m){
+const APP_VERSION = '2.19.3'; function isOwnMessage(m){ return !!m && !!myName && canonicalMemberName(m.author) === canonicalMemberName(myName); } function editHistoryList(m){ var h = m && m.edit_history; if(typeof h === 'string'){ try{ h = JSON.parse(h); }catch(e){ h = []; } } return Array.isArray(h) ? h : []; } function showEditHistory(m){ var h = editHistoryList(m); if(!h.length){ alert('수정 전 내용이 저장되어 있지 않아요.'); return; } var lines = h.map(function(x, i){ return (i + 1) + '. ' + (x.at ? new Date(x.at).toLocaleString('ko-KR') + ' ' : '') + (x.by ? x.by + '\n' : '') + String(x.before || ''); }); alert('수정 전 내용\n\n' + lines.join('\n\n')); } function editOwnMessage(m){
   if(!isOwnMessage(m)){ alert('본인 글만 수정할 수 있어요.'); return; }
   if(!writePasscode){ showTokenSetup('글을 수정하려면 쓰기 비밀번호를 먼저 저장해 주세요.'); return; }
   var old = document.getElementById('editMessageOverlay');
@@ -8117,33 +8117,33 @@ function filterMentionCandidates(query){
 function bindComposerMenuItem(item, menu, selectFn){
   var startY = null;
   var startScrollTop = 0;
-  var dragged = false;
-  item.addEventListener('pointerdown', function(e){
+  var dragged = false; var handledAt = 0; if(menu && !menu.dataset.touchGuard){ menu.dataset.touchGuard = '1'; ['pointerdown','mousedown','click'].forEach(function(t){ menu.addEventListener(t, function(e){ e.stopPropagation(); if(t !== 'pointerdown') e.preventDefault(); }); }); menu.addEventListener('touchstart', function(e){ e.preventDefault(); e.stopPropagation(); }, {passive:false}); menu.addEventListener('touchend', function(e){ e.preventDefault(); e.stopPropagation(); }, {passive:false}); }
+  item.addEventListener('pointerdown', function(e){ e.stopPropagation();
     e.preventDefault();
-    if(e.pointerType !== 'touch'){ selectFn(); return; }
+    if(e.pointerType !== 'touch'){ handledAt = Date.now(); selectFn(); return; }
     startY = e.clientY;
     startScrollTop = menu ? menu.scrollTop : 0;
     dragged = false;
     try{ item.setPointerCapture(e.pointerId); }catch(err){}
   });
-  item.addEventListener('pointermove', function(e){
+  item.addEventListener('pointermove', function(e){ e.stopPropagation();
     if(startY === null || e.pointerType !== 'touch') return;
     var dy = e.clientY - startY;
     if(Math.abs(dy) > 6) dragged = true;
     if(dragged && menu) menu.scrollTop = startScrollTop - dy;
   });
-  item.addEventListener('pointerup', function(e){
+  item.addEventListener('pointerup', function(e){ e.preventDefault(); e.stopPropagation();
     if(startY === null || e.pointerType !== 'touch') return;
     var wasDragged = dragged;
     startY = null;
     dragged = false;
-    if(!wasDragged) selectFn();
+    if(!wasDragged){ handledAt = Date.now(); selectFn(); }
   });
   item.addEventListener('pointercancel', function(){
     startY = null;
     dragged = false;
   });
-  item.addEventListener('click', function(){ selectFn(); });
+  item.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); if(Date.now() - handledAt < 700) return; selectFn(); }); item.addEventListener('mousedown', function(e){ e.preventDefault(); e.stopPropagation(); }); item.addEventListener('touchstart', function(e){ e.preventDefault(); e.stopPropagation(); }, {passive:false}); item.addEventListener('touchend', function(e){ e.preventDefault(); e.stopPropagation(); }, {passive:false});
 }
 // 방향키로 활성 항목이 바뀌면 목록 스크롤을 따라가게 한다.
 function scrollActiveMenuItem(menu){
@@ -8221,7 +8221,7 @@ function selectMention(idx){
   autoResizeDraft();
   saveDraftToStorage(draftInput.value);
   draftInput.focus();
-  try{ draftInput.setSelectionRange(nextPos, nextPos); }catch(e){}
+  try{ draftInput.focus({preventScroll:true}); }catch(e){} try{ draftInput.setSelectionRange(nextPos, nextPos); }catch(e){}
 }
 draftInput.addEventListener('input', updateMentionMenu);
 draftInput.addEventListener('compositionend', updateMentionMenu);
@@ -11087,9 +11087,9 @@ function subscribeRealtime(){
     });
 }
 
-// Enter 보내기 (한글 조합 중/빈 입력/Shift+Enter 제외)
+var touchKeyboardOpen = false; function updateTouchKeyboardState(){ var vv = window.visualViewport; var diff = vv ? (window.innerHeight - vv.height) : 0; touchKeyboardOpen = document.activeElement === draftInput && diff > 140; } if(window.visualViewport){ window.visualViewport.addEventListener('resize', updateTouchKeyboardState); window.visualViewport.addEventListener('scroll', updateTouchKeyboardState); } window.addEventListener('resize', updateTouchKeyboardState); window.addEventListener('orientationchange', function(){ setTimeout(updateTouchKeyboardState, 300); }); draftInput.addEventListener('focus', function(){ setTimeout(updateTouchKeyboardState, 300); }); draftInput.addEventListener('blur', function(){ touchKeyboardOpen = false; }); // Enter 보내기: 터치 키보드(높이 차 140px 초과)에서는 줄바꿈, 물리 키보드에서는 보내기 (한글 조합 중/빈 입력/Shift+Enter 제외)
 draftInput.addEventListener('keydown', function(e){
-  if(e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+  if(e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return; updateTouchKeyboardState(); if(touchKeyboardOpen) return;
   e.preventDefault();
   if(!this.value.trim() && !pendingPhotos.length && !pendingFiles.length) return;
   document.getElementById('sendBtn').click();
@@ -11241,7 +11241,7 @@ subscribeRealtime();
 // 패치 노트 데이터와 표시. 새 버전을 낼 때 이 파일 맨 위에 항목을 추가한다.
 // 내용은 이해하기 쉽게, 뭐가 바뀌었는지만 딱딱 적는다. (새 기능/개선/수정)
 var PATCH_NOTES = [
-{ version: '2.19.2', date: '2026-12-18', sections: { '수정': [ '글 수정 입력칸이 뜨지 않던 문제 수정' ] } },
+{ version: '2.19.3', date: '2026-12-22', sections: { '수정': [ '언급 목록을 터치하면 키보드와 커서가 사라지고 뒤 링크가 눌리던 문제 수정', '터치 키보드에서는 Enter로 줄바꿈하고, 블루투스·물리 키보드에서는 Enter로 보내도록 구분' ] } }, { version: '2.19.2', date: '2026-12-18', sections: { '수정': [ '글 수정 입력칸이 뜨지 않던 문제 수정' ] } },
   { version: '2.18.3', date: '2026-12-14', sections: { '개선': [ '실시간 연결 공용 파일을 톡방 저장소에 직접 넣어 외부 배달이 느려도 글이 바로 불러와지게 고침', '글이 불러오는 중 화면에서 멈추던 코드 오류를 고침' ] } },
     { version: '2.17.5', date: '2026-12-14', sections: {
     '개선': [
