@@ -2287,7 +2287,8 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
 </style>
 <!-- === [SECTION: BODY] === -->
 </head>
-<body><script>function show(t){var d=document.getElementById('diagBox');if(!d){d=document.createElement('div');d.id='diagBox';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#ff0;color:#000;padding:8px;font-size:14px;word-break:break-all';document.body.appendChild(d);}d.textContent=t;}var _f=window.fetch;show('DIAGREADY');window.addEventListener('error',function(e){show('DIAGWINERR '+(e.message||e.type))});window.fetch=function(u,o){var isP=String(u).indexOf('post_message')>-1;var keys='';var hasKey=false;try{var b=JSON.parse(o.body);keys=Object.keys(b).join(',');hasKey=!!b.p_passcode;}catch(e){}if(isP)show('DIAGCALL keys='+keys+' hasKey='+hasKey);return _f(u,o).then(function(r){if(isP){r.clone().text().then(function(t){var code='';var msg='';try{var j=JSON.parse(t);code=j.code||'';msg=j.message||j.error||'';}catch(e){msg=t.slice(0,80);}var d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;z-index:99999;background:#fff;color:#000;padding:8px';d.textContent='DIAG status='+r.status+' code='+code+' msg='+msg+' keys='+keys+' hasKey='+hasKey;document.body.appendChild(d);});}return r;}).catch(function(e){var d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;z-index:99999;background:#fff;color:#000;padding:8px';d.textContent='DIAGERR '+e.name+' '+e.message+' keys='+keys+' hasKey='+hasKey;document.body.appendChild(d);throw e;});};</script>
+<body>
+  
 <div id="statusBarFill" aria-hidden="true" style="position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 14px);background:#ffffff;z-index:60;pointer-events:none"></div>
 <div id="appShell" class="app-shell">
   <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
@@ -4890,7 +4891,7 @@ function reviewPendingRule(row, decision, approveBtn, rejectBtn){
   }).catch(function(e){
     approveBtn.disabled = false;
     rejectBtn.disabled = false;
-    var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
+    var msg = (e && e.message) || '';
     if(msg.indexOf('INVALID_ADMIN_KEY') !== -1){
       alert('관리자 키가 올바르지 않아요. 설정에서 다시 확인해 주세요.');
     }else if(msg.indexOf('ADMIN_KEY_NOT_CONFIGURED') !== -1){
@@ -5037,7 +5038,7 @@ function changeApprovalWorkStatus(msgId, nextStatus, btn){
     m.approval_work_by = prev.approval_work_by;
     m.approval_work_at = prev.approval_work_at;
     if(currentData) renderDecisionList(currentData.messages);
-    var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
+    var msg = (e && e.message) || '';
     if(msg.indexOf('INVALID_PASSCODE') !== -1){
       showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
     }else if(msg.indexOf('set_approval_work_status') !== -1 || msg.indexOf('function') !== -1){
@@ -5391,7 +5392,7 @@ function changeKanbanStatus(msgId, nextStatus, btn){
     if(res.data) applyLocalTaskRow(msgId, res.data);
   }).catch(function(e){
     applyLocalTaskRow(msgId, prev ? {message_id: msgId, status: prev.status, assignee: prev.assignee, updated_by: prev.updated_by, updated_at: prev.updated_at} : {message_id: msgId, deleted: true});
-    var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
+    var msg = (e && e.message) || '';
     if(msg.indexOf('INVALID_PASSCODE') !== -1){
       showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
     }else{
@@ -7974,7 +7975,7 @@ document.getElementById('adminSaveBtn').addEventListener('click', function(){
       }
     })
     .catch(function(e){
-      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
+      var msg = (e && e.message) || '';
       if(msg.indexOf('ADMIN_KEY_NOT_CONFIGURED') !== -1){
         setAdminMsg('Supabase SQL에서 CHANGE_ME_ADMIN_KEY를 실제 키로 바꿔 먼저 실행해 주세요.');
       }else if(msg.indexOf('INVALID_ADMIN_KEY') !== -1){
@@ -9258,7 +9259,7 @@ function handleApprovalAction(msgId, decision, triggerBtn){
       document.getElementById('sendMsg').textContent = approvalNoticeText(m, decision);
       renderMonthData(currentData, {preserveScroll: true});
     }).catch(function(e){
-      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
+      var msg = (e && e.message) || '';
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
       }else if(msg.indexOf('APPROVAL_ALREADY_DECIDED') !== -1){
@@ -9303,7 +9304,7 @@ function handleApprovalAction(msgId, decision, triggerBtn){
     })
     .catch(function(e){
       buttons.forEach(function(b){ b.disabled = false; });
-      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
+      var msg = (e && e.message) || '';
       if(msg.indexOf('INVALID_ADMIN_KEY') !== -1){
         showAdminSetup('관리자 키가 올바르지 않아요. 다시 입력해 주세요.');
       }else if(msg.indexOf('ADMIN_KEY_NOT_CONFIGURED') !== -1){
@@ -9739,7 +9740,7 @@ taskModalSaveBtn.addEventListener('click', function(){
     .catch(function(e){
       taskModalSaveBtn.disabled = false;
       taskModalSaveBtn.textContent = '저장';
-      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
+      var msg = (e && e.message) || '';
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         closeTaskModal(false);
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
@@ -9845,7 +9846,7 @@ memberMenuLeaderBtn.addEventListener('click', function(){
     })
     .catch(function(e){
       memberMenuLeaderBtn.disabled = false;
-      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
+      var msg = (e && e.message) || '';
       if(msg.indexOf('INVALID_ADMIN_KEY') !== -1){
         closeMemberMenu(false);
         showAdminSetup('관리자 키가 올바르지 않아요. 다시 입력해 주세요.');
@@ -9936,7 +9937,7 @@ assignModalSubmitBtn.addEventListener('click', function(){
     .catch(function(e){
       assignModalSubmitBtn.disabled = false;
       assignModalSubmitBtn.textContent = '맡기기';
-      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
+      var msg = (e && e.message) || '';
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         closeAssignModal(false);
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
@@ -9993,7 +9994,7 @@ function toggleMessageAck(msgId, triggerBtn){
       }
     })
     .catch(function(e){
-      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
+      var msg = (e && e.message) || '';
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
       }else if(msg.indexOf('PASSCODE_NOT_CONFIGURED') !== -1){
@@ -10227,7 +10228,7 @@ pollModalSubmitBtn.addEventListener('click', function(){
     .catch(function(e){
       pollModalSubmitBtn.disabled = false;
       pollModalSubmitBtn.textContent = '투표 올리기';
-      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
+      var msg = (e && e.message) || '';
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         closePollModal(false);
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
@@ -10286,7 +10287,7 @@ function handlePollVote(pollId, optionIndex, triggerBtn){
     })
     .catch(function(e){
       updatePollsOnly();
-      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
+      var msg = (e && e.message) || '';
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
       }else if(msg.indexOf('PASSCODE_NOT_CONFIGURED') !== -1){
@@ -10328,7 +10329,7 @@ function handlePollToggleClosed(pollId, nextClosed, triggerBtn){
     })
     .catch(function(e){
       if(triggerBtn) triggerBtn.disabled = false;
-      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
+      var msg = (e && e.message) || '';
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
       }else if(msg.indexOf('PASSCODE_NOT_CONFIGURED') !== -1){
@@ -10386,7 +10387,7 @@ function registerMessageAsRule(message){
       document.getElementById('sendMsg').textContent = '규칙 승인 대기에 넣었어요.';
     })
     .catch(function(e){
-      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
+      var msg = (e && e.message) || '';
       if(msg.indexOf('INVALID_ADMIN_KEY') !== -1){
         showAdminSetup('관리자 키가 올바르지 않아요. 다시 입력해 주세요.');
       }else if(msg.indexOf('ADMIN_KEY_NOT_CONFIGURED') !== -1){
@@ -10428,7 +10429,7 @@ function markMessageAsRulePending(message){
       document.getElementById('sendMsg').textContent = '규칙 승인 대기로 표시했어요.';
     })
     .catch(function(e){
-      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
+      var msg = (e && e.message) || '';
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
       }else if(msg.indexOf('PASSCODE_NOT_CONFIGURED') !== -1){
@@ -10547,7 +10548,7 @@ document.querySelectorAll('#msgMenuOverlay [data-act]').forEach(function(btn){
           purgeMessageLocal(m.id);
           renderMonthData(currentData, {preserveScroll: true});
         }).catch(function(e){
-          var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
+          var msg = (e && e.message) || '';
           if(msg.indexOf('INVALID_ADMIN_KEY') !== -1){
             showAdminSetup('관리자 키가 올바르지 않아요. 다시 입력해 주세요.');
           }else if(msg.indexOf('ADMIN_KEY_NOT_CONFIGURED') !== -1){
@@ -10824,7 +10825,7 @@ function extractMentions(text, reply){
   if(assistantRe.test(clean) && mentions.indexOf('보조 뮤즈') === -1) mentions.push('보조 뮤즈');
   var withoutSub = clean.replace(new RegExp(L + '@?보조\\s*뮤즈' + B, 'g'), '$1 ');
   if(new RegExp(L + '@?(?:뮤즈|Muse|Claude)' + B, 'i').test(withoutSub) && mentions.indexOf('Muse') === -1) mentions.push('Muse');
-  if(new RegExp(L + '@?피클' + B).test(clean) && mentions.indexOf('피클') === -1) mentions.push('피클'); if(new RegExp(L + '@?키링' + B).test(clean) && mentions.indexOf('키링') === -1) mentions.push('키링'); if(new RegExp(L + '@?부이' + B).test(clean) && mentions.indexOf('부이') === -1) mentions.push('부이'); if(newRegExp(L+'@?버드'+B).test(clean) && mentions.indexOf('버드') === -1) mentions.push('버드');
+  if(new RegExp(L + '@?피클' + B).test(clean) && mentions.indexOf('피클') === -1) mentions.push('피클'); if(new RegExp(L + '@?키링' + B).test(clean) && mentions.indexOf('키링') === -1) mentions.push('키링'); if(new RegExp(L + '@?부이' + B).test(clean) && mentions.indexOf('부이') === -1) mentions.push('부이'); if(new RegExp(L+'@?버드'+B).test(clean) && mentions.indexOf('버드') === -1) mentions.push('버드');
   if(new RegExp(L + '@?(?:승보님|심승보)' + B).test(clean) && mentions.indexOf('심승보') === -1) mentions.push('심승보');
   if(reply){
     var replyName = normalizeIdentityName(reply.author);
@@ -11186,7 +11187,7 @@ function attemptSend(text, reply, rawText){
       try{ upsertMessage(row, true); }catch(e){ console.warn('로컬 렌더 실패, 목록을 다시 불러옵니다:', e); loadMonth(CURRENT_MONTH); }
     })
     .catch(function(e){
-      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
+      var msg = (e && e.message) || '';
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
         showSendFailed(text, reply, '쓰기 키가 올바르지 않아 전송에 실패했어요. 키를 고친 뒤 다시 보내주세요.', rawText);
