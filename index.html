@@ -2287,7 +2287,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
 </style>
 <!-- === [SECTION: BODY] === -->
 </head>
-<body><script>var _ce=console.error;console.error=function(){var d=document.createElement('div');d.textContent='DIAG:'+Array.prototype.map.call(arguments,function(a){try{return a&&a.message?a.message:JSON.stringify(a);}catch(e){return String(a);}}).join(' ');document.body.appendChild(d);return _ce.apply(console,arguments);};</script>
+<body><script>var _f=window.fetch;window.fetch=function(u,o){return _f(u,o).then(function(r){if(String(u).indexOf('post_message')>-1){r.clone().text().then(function(t){var d=document.createElement('div');d.textContent='DIAG:'+r.status+' '+t;document.body.appendChild(d);});}return r;});};</script>
 <div id="statusBarFill" aria-hidden="true" style="position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 14px);background:#ffffff;z-index:60;pointer-events:none"></div>
 <div id="appShell" class="app-shell">
   <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
