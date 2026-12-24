@@ -2287,7 +2287,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
 </style>
 <!-- === [SECTION: BODY] === -->
 </head>
-<body><script>window.addEventListener('error',function(e){var d=document.createElement('div');d.textContent='DIAG:'+(e.message||e.type)+' @'+(e.lineno||'');document.body.appendChild(d);},true);</script>
+<body>
 <div id="statusBarFill" aria-hidden="true" style="position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 14px);background:#ffffff;z-index:60;pointer-events:none"></div>
 <div id="appShell" class="app-shell">
   <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
@@ -10844,7 +10844,7 @@ function saveMessage(passcode, text, reply){
     p_text: maskedText,
     p_time: nowTime(),
     p_mentions: extractMentions(maskedText, reply),
-    p_reply_to: reply || null})}).then(function(res){ return res.text().then(function(t){ var d=null; try{ d=t?JSON.parse(t):null; }catch(e){} return {error: res.ok ? null : (d || new Error('post_message ' + res.status)), data: d}; }); })
+    p_reply_to: reply || null})}).then(function(res){ return res.text().then(function(t){ var d=null; try{ d=t?JSON.parse(t):null; }catch(e){} return {error: res.ok ? null : (d || new Error('post_message ' + res.status)), data: d}; });
   }).then(function(res){
     if(res.error) throw res.error;
     return res.data;
