@@ -4890,7 +4890,7 @@ function reviewPendingRule(row, decision, approveBtn, rejectBtn){
   }).catch(function(e){
     approveBtn.disabled = false;
     rejectBtn.disabled = false;
-    var msg = (e && e.message) || '';
+    var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
     if(msg.indexOf('INVALID_ADMIN_KEY') !== -1){
       alert('관리자 키가 올바르지 않아요. 설정에서 다시 확인해 주세요.');
     }else if(msg.indexOf('ADMIN_KEY_NOT_CONFIGURED') !== -1){
@@ -5037,7 +5037,7 @@ function changeApprovalWorkStatus(msgId, nextStatus, btn){
     m.approval_work_by = prev.approval_work_by;
     m.approval_work_at = prev.approval_work_at;
     if(currentData) renderDecisionList(currentData.messages);
-    var msg = (e && e.message) || '';
+    var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
     if(msg.indexOf('INVALID_PASSCODE') !== -1){
       showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
     }else if(msg.indexOf('set_approval_work_status') !== -1 || msg.indexOf('function') !== -1){
@@ -5391,7 +5391,7 @@ function changeKanbanStatus(msgId, nextStatus, btn){
     if(res.data) applyLocalTaskRow(msgId, res.data);
   }).catch(function(e){
     applyLocalTaskRow(msgId, prev ? {message_id: msgId, status: prev.status, assignee: prev.assignee, updated_by: prev.updated_by, updated_at: prev.updated_at} : {message_id: msgId, deleted: true});
-    var msg = (e && e.message) || '';
+    var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
     if(msg.indexOf('INVALID_PASSCODE') !== -1){
       showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
     }else{
@@ -7974,7 +7974,7 @@ document.getElementById('adminSaveBtn').addEventListener('click', function(){
       }
     })
     .catch(function(e){
-      var msg = (e && e.message) || '';
+      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
       if(msg.indexOf('ADMIN_KEY_NOT_CONFIGURED') !== -1){
         setAdminMsg('Supabase SQL에서 CHANGE_ME_ADMIN_KEY를 실제 키로 바꿔 먼저 실행해 주세요.');
       }else if(msg.indexOf('INVALID_ADMIN_KEY') !== -1){
@@ -9258,7 +9258,7 @@ function handleApprovalAction(msgId, decision, triggerBtn){
       document.getElementById('sendMsg').textContent = approvalNoticeText(m, decision);
       renderMonthData(currentData, {preserveScroll: true});
     }).catch(function(e){
-      var msg = (e && e.message) || '';
+      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
       }else if(msg.indexOf('APPROVAL_ALREADY_DECIDED') !== -1){
@@ -9303,7 +9303,7 @@ function handleApprovalAction(msgId, decision, triggerBtn){
     })
     .catch(function(e){
       buttons.forEach(function(b){ b.disabled = false; });
-      var msg = (e && e.message) || '';
+      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
       if(msg.indexOf('INVALID_ADMIN_KEY') !== -1){
         showAdminSetup('관리자 키가 올바르지 않아요. 다시 입력해 주세요.');
       }else if(msg.indexOf('ADMIN_KEY_NOT_CONFIGURED') !== -1){
@@ -9739,7 +9739,7 @@ taskModalSaveBtn.addEventListener('click', function(){
     .catch(function(e){
       taskModalSaveBtn.disabled = false;
       taskModalSaveBtn.textContent = '저장';
-      var msg = (e && e.message) || '';
+      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         closeTaskModal(false);
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
@@ -9845,7 +9845,7 @@ memberMenuLeaderBtn.addEventListener('click', function(){
     })
     .catch(function(e){
       memberMenuLeaderBtn.disabled = false;
-      var msg = (e && e.message) || '';
+      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
       if(msg.indexOf('INVALID_ADMIN_KEY') !== -1){
         closeMemberMenu(false);
         showAdminSetup('관리자 키가 올바르지 않아요. 다시 입력해 주세요.');
@@ -9936,7 +9936,7 @@ assignModalSubmitBtn.addEventListener('click', function(){
     .catch(function(e){
       assignModalSubmitBtn.disabled = false;
       assignModalSubmitBtn.textContent = '맡기기';
-      var msg = (e && e.message) || '';
+      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         closeAssignModal(false);
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
@@ -9993,7 +9993,7 @@ function toggleMessageAck(msgId, triggerBtn){
       }
     })
     .catch(function(e){
-      var msg = (e && e.message) || '';
+      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
       }else if(msg.indexOf('PASSCODE_NOT_CONFIGURED') !== -1){
@@ -10227,7 +10227,7 @@ pollModalSubmitBtn.addEventListener('click', function(){
     .catch(function(e){
       pollModalSubmitBtn.disabled = false;
       pollModalSubmitBtn.textContent = '투표 올리기';
-      var msg = (e && e.message) || '';
+      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         closePollModal(false);
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
@@ -10286,7 +10286,7 @@ function handlePollVote(pollId, optionIndex, triggerBtn){
     })
     .catch(function(e){
       updatePollsOnly();
-      var msg = (e && e.message) || '';
+      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
       }else if(msg.indexOf('PASSCODE_NOT_CONFIGURED') !== -1){
@@ -10328,7 +10328,7 @@ function handlePollToggleClosed(pollId, nextClosed, triggerBtn){
     })
     .catch(function(e){
       if(triggerBtn) triggerBtn.disabled = false;
-      var msg = (e && e.message) || '';
+      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
       }else if(msg.indexOf('PASSCODE_NOT_CONFIGURED') !== -1){
@@ -10386,7 +10386,7 @@ function registerMessageAsRule(message){
       document.getElementById('sendMsg').textContent = '규칙 승인 대기에 넣었어요.';
     })
     .catch(function(e){
-      var msg = (e && e.message) || '';
+      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
       if(msg.indexOf('INVALID_ADMIN_KEY') !== -1){
         showAdminSetup('관리자 키가 올바르지 않아요. 다시 입력해 주세요.');
       }else if(msg.indexOf('ADMIN_KEY_NOT_CONFIGURED') !== -1){
@@ -10428,7 +10428,7 @@ function markMessageAsRulePending(message){
       document.getElementById('sendMsg').textContent = '규칙 승인 대기로 표시했어요.';
     })
     .catch(function(e){
-      var msg = (e && e.message) || '';
+      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
       }else if(msg.indexOf('PASSCODE_NOT_CONFIGURED') !== -1){
@@ -10547,7 +10547,7 @@ document.querySelectorAll('#msgMenuOverlay [data-act]').forEach(function(btn){
           purgeMessageLocal(m.id);
           renderMonthData(currentData, {preserveScroll: true});
         }).catch(function(e){
-          var msg = (e && e.message) || '';
+          var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
           if(msg.indexOf('INVALID_ADMIN_KEY') !== -1){
             showAdminSetup('관리자 키가 올바르지 않아요. 다시 입력해 주세요.');
           }else if(msg.indexOf('ADMIN_KEY_NOT_CONFIGURED') !== -1){
@@ -11186,7 +11186,7 @@ function attemptSend(text, reply, rawText){
       try{ upsertMessage(row, true); }catch(e){ console.warn('로컬 렌더 실패, 목록을 다시 불러옵니다:', e); loadMonth(CURRENT_MONTH); }
     })
     .catch(function(e){
-      var msg = (e && e.message) || '';
+      var msg = (e && e.message) || ''; try{show('DIAGERRMSG '+(e&&e.name)+' '+msg);}catch(_){}
       if(msg.indexOf('INVALID_PASSCODE') !== -1){
         showTokenSetup('쓰기 키가 올바르지 않아요. 다시 입력해 주세요.');
         showSendFailed(text, reply, '쓰기 키가 올바르지 않아 전송에 실패했어요. 키를 고친 뒤 다시 보내주세요.', rawText);
