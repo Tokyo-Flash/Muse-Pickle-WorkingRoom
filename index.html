@@ -2287,7 +2287,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
 </style>
 <!-- === [SECTION: BODY] === -->
 </head>
-<body>
+<body><script>window.addEventListener('error',function(e){var d=document.createElement('div');d.textContent='DIAG:'+(e.message||e.type)+' @'+(e.lineno||'');document.body.appendChild(d);},true);</script>
 <div id="statusBarFill" aria-hidden="true" style="position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 14px);background:#ffffff;z-index:60;pointer-events:none"></div>
 <div id="appShell" class="app-shell">
   <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
