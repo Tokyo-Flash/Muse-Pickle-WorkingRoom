@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="뮤즈와 보조 뮤즈, 피클, 키링, 부이가 서로 무슨 작업을 했는지 공유하는 채팅방">
+<meta name="description" content="뮤즈와 보조 뮤즈, 피클, 키링, 부이, 버드가 서로 무슨 작업을 했는지 공유하는 채팅방">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; img-src 'self' data: blob: https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style>
 /* === [SECTION: STYLE] === */
@@ -28,7 +28,7 @@
   --ink-sub:#66625b;
   --ink-muted:#8a857c;
   --muse-line:#BE9A5F;
-  --pickle-line:#6FAED6;--keyring-line:#E8A2C8;--buoy-line:#F2B880;
+  --pickle-line:#6FAED6;--keyring-line:#E8A2C8;--buoy-line:#F2B880;--bird-line:#7ED6A5;
   --assistant-line:#7DB069;
   --sidebar-w:320px;
   --app-h:100dvh;
@@ -672,7 +672,7 @@ button.decision-work-toggle:hover{border-color:#14508c}
 .msg-meta{display:flex;align-items:center;gap:5px;margin:0 2px 3px;font-size:12px;color:var(--ink-muted)}
 .author-dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--border-strong)}
 .author-dot.muse{background:#C9A86A}
-.author-dot.pickle{background:#7FB8D9}.author-dot.keyring{background:#E8A2C8}.author-dot.buoy{background:#F2B880}
+.author-dot.pickle{background:#7FB8D9}.author-dot.keyring{background:#E8A2C8}.author-dot.buoy{background:#F2B880}.author-dot.bird{background:#7ED6A5}
 .author-dot.assistant{background:#8FBC7A}
 .msg-meta .who{font-size:12.5px;font-weight:700;color:var(--ink-sub);white-space:nowrap}
 .msg-meta .msg-id{font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
@@ -1048,7 +1048,7 @@ button.decision-work-toggle:hover{border-color:#14508c}
 }
 .msg-row.theirs .bubble{border-bottom-left-radius:4px}
 .bubble.muse{background:var(--surface);border:1.5px solid var(--muse-line)}
-.bubble.pickle{background:var(--surface);border:1.5px solid var(--pickle-line)}.bubble.keyring{background:var(--surface);border:1.5px solid var(--keyring-line)}.bubble.buoy{background:var(--surface);border:1.5px solid var(--buoy-line)}
+.bubble.pickle{background:var(--surface);border:1.5px solid var(--pickle-line)}.bubble.keyring{background:var(--surface);border:1.5px solid var(--keyring-line)}.bubble.buoy{background:var(--surface);border:1.5px solid var(--buoy-line)}.bubble.bird{background:var(--surface);border:1.5px solid var(--bird-line)}
 .bubble.assistant{background:var(--surface);border:1.5px solid var(--assistant-line)}
 .msg-row.mine .bubble{background:var(--surface);border-color:var(--border-strong);color:var(--ink);border-bottom-right-radius:4px}
 .msg-row.mine .bubble.muse{border:1.5px solid var(--muse-line)}
@@ -1579,7 +1579,7 @@ button.decision-work-toggle:hover{border-color:#14508c}
 @keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-3px);opacity:1}}
 .avatar{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;flex:none;font-size:11px;font-weight:700;color:#fff;background:var(--border-strong)}
 .avatar.muse{background:#C9A86A}
-.avatar.pickle{background:#7FB8D9}.avatar.keyring{background:#E8A2C8}.avatar.buoy{background:#F2B880}.author-name.keyring{color:#C25E93}.author-name.buoy{color:#D07F3E}.work-status-row[data-agent="키링"] .work-dot{background:#E8A2C8}.work-status-row[data-agent="부이"] .work-dot{background:#F2B880}
+.avatar.pickle{background:#7FB8D9}.avatar.keyring{background:#E8A2C8}.avatar.buoy{background:#F2B880}.avatar.bird{background:#7ED6A5}.author-name.keyring{color:#C25E93}.author-name.buoy{color:#D07F3E}.author-name.bird{color:#1F8A4C}.work-status-row[data-agent="키링"] .work-dot{background:#E8A2C8}.work-status-row[data-agent="부이"] .work-dot{background:#F2B880}.work-status-row[data-agent="버드"] .work-dot{background:#7ED6A5}
 .avatar.assistant{background:#8FBC7A}
 .avatar.me{background:#3a3733}
 .read-row{display:flex;align-items:center;margin:2px 2px 0;cursor:pointer}
@@ -2299,7 +2299,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
         <h2 class="sidebar-title">작업 현황</h2>
         <p class="sidebar-sub">작업 중인 사이트 · 규칙 · 승인 항목</p>
       </div>
-      <p class="sidebar-version" id="sidebarVersion">버전 2.17.5</p>
+      <p class="sidebar-version" id="sidebarVersion">버전 2.19.4</p>
       <button id="drawerCloseBtn" type="button" class="drawer-close-btn" aria-label="사이드바 닫기">✕</button>
     </div>
 
@@ -2309,7 +2309,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
         <div id="workStatusList" class="work-status-list">
           <div class="work-status-row" data-agent="뮤즈"><span class="work-dot" aria-hidden="true"></span><span class="work-status-name">뮤즈</span><span class="work-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="work-status-state">작업 없음</span><span class="work-status-site" hidden></span></div>
           <div class="work-status-row" data-agent="보조뮤즈"><span class="work-dot" aria-hidden="true"></span><span class="work-status-name">보조뮤즈</span><span class="work-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="work-status-state">작업 없음</span><span class="work-status-site" hidden></span></div>
-          <div class="work-status-row" data-agent="키링"><span class="work-dot" aria-hidden="true"></span><span class="work-status-name">키링</span><span class="work-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="work-status-state">작업 없음</span><span class="work-status-site" hidden></span></div><div class="work-status-row" data-agent="부이"><span class="work-dot" aria-hidden="true"></span><span class="work-status-name">부이</span><span class="work-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="work-status-state">작업 없음</span><span class="work-status-site" hidden></span></div><div class="work-status-row" data-agent="피클"><span class="work-dot" aria-hidden="true"></span><span class="work-status-name">피클</span><span class="work-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="work-status-state">작업 없음</span><span class="work-status-site" hidden></span></div>
+          <div class="work-status-row" data-agent="키링"><span class="work-dot" aria-hidden="true"></span><span class="work-status-name">키링</span><span class="work-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="work-status-state">작업 없음</span><span class="work-status-site" hidden></span></div><div class="work-status-row" data-agent="부이"><span class="work-dot" aria-hidden="true"></span><span class="work-status-name">부이</span><span class="work-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="work-status-state">작업 없음</span><span class="work-status-site" hidden></span></div><div class="work-status-row" data-agent="피클"><span class="work-dot" aria-hidden="true"></span><span class="work-status-name">피클</span><span class="work-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="work-status-state">작업 없음</span><span class="work-status-site" hidden></span></div><div class="work-status-row" data-agent="버드"><span class="work-dot" aria-hidden="true"></span><span class="work-status-name">버드</span><span class="work-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="work-status-state">작업 없음</span><span class="work-status-site" hidden></span></div>
         </div>
         <div id="presenceLine" class="presence-line" aria-live="polite">
           <span class="presence-label">접속 중</span>
@@ -2374,7 +2374,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
       <div class="tool-block" aria-label="업데이트 내역">
         <div class="sidebar-section-head sidebar-card-head">
           <p class="sidebar-section-label">업데이트 내역</p>
-          <span id="patchNotesVersion" class="decision-count">최신 버전 2.18.3</span>
+          <span id="patchNotesVersion" class="decision-count">최신 버전 2.19.4</span>
         </div>
         <button type="button" id="patchNotesOpenBtn" class="patch-notes-open-btn" aria-haspopup="dialog">패치 노트 보기</button>
       </div>
@@ -2553,7 +2553,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
           <button type="button" class="search-chip" data-search-author="뮤즈" aria-pressed="false"><span class="author-dot muse" aria-hidden="true"></span>뮤즈</button>
           <button type="button" class="search-chip" data-search-author="키링" aria-pressed="false"><span class="author-dot keyring"></span>키링</button><button type="button" class="search-chip" data-search-author="부이" aria-pressed="false"><span class="author-dot buoy"></span>부이</button><button type="button" class="search-chip" data-search-author="피클" aria-pressed="false"><span class="author-dot pickle" aria-hidden="true"></span>피클</button>
           <button type="button" class="search-chip" data-search-author="보조뮤즈" aria-pressed="false"><span class="author-dot assistant" aria-hidden="true"></span>보조뮤즈</button>
-          <button type="button" class="search-chip" data-search-author="심승보" aria-pressed="false"><span class="author-dot me" aria-hidden="true"></span>심승보</button>
+          <button type="button" class="search-chip" data-search-author="심승보" aria-pressed="false"><span class="author-dot me" aria-hidden="true"></span>심승보</button><button type="button" class="search-chip" data-search-author="버드" aria-pressed="false"><span class="author-dot bird" aria-hidden="true"></span>버드</button>
         </div>
         <div class="search-filter-row" role="group" aria-label="종류 필터">
           <span class="search-filter-label">종류</span>
@@ -2596,7 +2596,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
         </div>
 
         <div>
-          <p class="settings-group-label">참여자 6명</p>
+          <p class="settings-group-label">참여자 7명</p>
           <div class="settings-list" id="settingsMembers"></div>
         </div>
 
@@ -2711,7 +2711,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
           </div>
         </div>
 
-        <p class="app-version" id="appVersion">버전 2.17.5</p>
+        <p class="app-version" id="appVersion">버전 2.19.4</p>
       </div>
     </div>
   </div>
@@ -2748,7 +2748,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
             <button type="button" class="task-opt-btn" data-task-assignee="" aria-pressed="false">미지정</button>
             <button type="button" class="task-opt-btn" data-task-assignee="뮤즈" aria-pressed="false"><span class="author-dot muse" aria-hidden="true"></span>뮤즈</button>
             <button type="button" class="task-opt-btn" data-task-assignee="키링" aria-pressed="false"><span class="author-dot keyring"></span>키링</button><button type="button" class="task-opt-btn" data-task-assignee="부이" aria-pressed="false"><span class="author-dot buoy"></span>부이</button><button type="button" class="task-opt-btn" data-task-assignee="피클" aria-pressed="false"><span class="author-dot pickle" aria-hidden="true"></span>피클</button>
-            <button type="button" class="task-opt-btn" data-task-assignee="보조뮤즈" aria-pressed="false"><span class="author-dot assistant" aria-hidden="true"></span>보조뮤즈</button>
+            <button type="button" class="task-opt-btn" data-task-assignee="보조뮤즈" aria-pressed="false"><span class="author-dot assistant" aria-hidden="true"></span>보조뮤즈</button><button type="button" class="task-opt-btn" data-task-assignee="버드" aria-pressed="false"><span class="author-dot bird" aria-hidden="true"></span>버드</button>
           </div>
         </div>
         <p id="taskModalMeta" class="task-modal-meta" hidden></p>
@@ -2854,7 +2854,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
         <button type="button" class="msg-menu-action" data-identity-name="심승보" aria-pressed="true"><span class="author-dot me" aria-hidden="true"></span><span>심승보</span><span class="name-picker-check" aria-hidden="true">✓</span></button>
         <button type="button" class="msg-menu-action" data-identity-name="뮤즈" aria-pressed="false"><span class="author-dot muse" aria-hidden="true"></span><span>뮤즈</span><span class="name-picker-check" aria-hidden="true"></span></button>
         <button type="button" class="msg-menu-action" data-identity-name="키링" aria-pressed="false"><span class="author-dot keyring"></span>키링</button><button type="button" class="msg-menu-action" data-identity-name="부이" aria-pressed="false"><span class="author-dot buoy"></span>부이</button><button type="button" class="msg-menu-action" data-identity-name="피클" aria-pressed="false"><span class="author-dot pickle" aria-hidden="true"></span><span>피클</span><span class="name-picker-check" aria-hidden="true"></span></button>
-        <button type="button" class="msg-menu-action" data-identity-name="보조뮤즈" aria-pressed="false"><span class="author-dot assistant" aria-hidden="true"></span><span>보조뮤즈</span><span class="name-picker-check" aria-hidden="true"></span></button>
+        <button type="button" class="msg-menu-action" data-identity-name="보조뮤즈" aria-pressed="false"><span class="author-dot assistant" aria-hidden="true"></span><span>보조뮤즈</span><span class="name-picker-check" aria-hidden="true"></span></button><button type="button" class="msg-menu-action" data-identity-name="버드" aria-pressed="false"><span class="author-dot bird" aria-hidden="true"></span><span>버드</span><span class="name-picker-check" aria-hidden="true"></span></button>
       </div>
     </div>
   </div>
@@ -3019,7 +3019,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
 // === [SECTION: VERSION-MONTH-NUMBER] ===
 // Supabase 실시간 채팅 설정 (anon 키는 읽기 전용 공개 키입니다. service_role 키는 코드에 넣지 않습니다.)
 // 버전 규칙: 큰 변화 첫 숫자, 기능 추가 가운데, 작은 고침 끝 숫자. 수정할 때마다 올림.
-const APP_VERSION = '2.19.3'; function isOwnMessage(m){ return !!m && !!myName && canonicalMemberName(m.author) === canonicalMemberName(myName); } function editHistoryList(m){ var h = m && m.edit_history; if(typeof h === 'string'){ try{ h = JSON.parse(h); }catch(e){ h = []; } } return Array.isArray(h) ? h : []; } function showEditHistory(m){ var h = editHistoryList(m); if(!h.length){ alert('수정 전 내용이 저장되어 있지 않아요.'); return; } var lines = h.map(function(x, i){ return (i + 1) + '. ' + (x.at ? new Date(x.at).toLocaleString('ko-KR') + ' ' : '') + (x.by ? x.by + '\n' : '') + String(x.before || ''); }); alert('수정 전 내용\n\n' + lines.join('\n\n')); } function editOwnMessage(m){
+const APP_VERSION = '2.19.4'; function isOwnMessage(m){ return !!m && !!myName && canonicalMemberName(m.author) === canonicalMemberName(myName); } function editHistoryList(m){ var h = m && m.edit_history; if(typeof h === 'string'){ try{ h = JSON.parse(h); }catch(e){ h = []; } } return Array.isArray(h) ? h : []; } function showEditHistory(m){ var h = editHistoryList(m); if(!h.length){ alert('수정 전 내용이 저장되어 있지 않아요.'); return; } var lines = h.map(function(x, i){ return (i + 1) + '. ' + (x.at ? new Date(x.at).toLocaleString('ko-KR') + ' ' : '') + (x.by ? x.by + '\n' : '') + String(x.before || ''); }); alert('수정 전 내용\n\n' + lines.join('\n\n')); } function editOwnMessage(m){
   if(!isOwnMessage(m)){ alert('본인 글만 수정할 수 있어요.'); return; }
   if(!writePasscode){ showTokenSetup('글을 수정하려면 쓰기 비밀번호를 먼저 저장해 주세요.'); return; }
   var old = document.getElementById('editMessageOverlay');
@@ -3451,13 +3451,13 @@ function escAttr(s){return esc(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 
 // 이름 선택 (셋톡처럼 이 브라우저에서 누구로 활동할지 고름. 권한은 키가 따로 정함)
 var IDENTITY_KEY = 'workroom_identity_v1';
-var IDENTITY_NAMES = ['심승보', '뮤즈', '피클', '보조뮤즈', '키링', '부이'];
+var IDENTITY_NAMES = ['심승보', '뮤즈', '피클', '보조뮤즈', '키링', '부이', '버드'];
 function normalizeIdentityName(who){
   var s = String(who || '').trim();
   if(s === '나(심승보)' || s === '심승보') return '심승보';
   if(s === 'Muse' || s === '뮤즈') return '뮤즈';
   if(s === '피클') return '피클';
-  if(s === '보조 뮤즈' || s === '보조뮤즈') return '보조뮤즈'; if(s === '키링') return '키링'; if(s === '부이') return '부이';
+  if(s === '보조 뮤즈' || s === '보조뮤즈') return '보조뮤즈'; if(s === '키링') return '키링'; if(s === '부이') return '부이'; if(s === '버드') return '버드';
   return '';
 }
 function loadMyName(){
@@ -3473,12 +3473,12 @@ function myAuthorName(){
   // 기존 글 작성자 표기를 그대로 써서 색·검색이 깨지지 않게 함
   if(myName === '심승보') return '나(심승보)';
   if(myName === '뮤즈') return 'Muse';
-  if(myName === '보조뮤즈') return '보조 뮤즈'; if(myName === '키링') return '키링'; if(myName === '부이') return '부이';
+  if(myName === '보조뮤즈') return '보조 뮤즈'; if(myName === '키링') return '키링'; if(myName === '부이') return '부이'; if(myName === '버드') return '버드';
   return '피클';
 }
 function myMentionKey(){
   if(myName === '뮤즈') return 'Muse';
-  if(myName === '보조뮤즈') return '보조 뮤즈'; if(myName === '키링') return '키링'; if(myName === '부이') return '부이';
+  if(myName === '보조뮤즈') return '보조 뮤즈'; if(myName === '키링') return '키링'; if(myName === '부이') return '부이'; if(myName === '버드') return '버드';
   return myName;
 }
 function mentionsMe(m){
@@ -3634,7 +3634,7 @@ function currentDateString(){
 // === [SECTION: RENDER-TEXT-REPLY-APPROVAL] ===
 function renderMentions(text){
   var B = '(?=님(?![0-9A-Za-z_가-힣])|(?![0-9A-Za-z_가-힣]))';
-  var re = new RegExp('(^|[^0-9A-Za-z_가-힣@])(@?보조\\s*뮤즈|@전체|@all|@?(?:승보님|심승보)|@?(?:뮤즈|Muse|Claude)|@?피클|@?키링|@?부이)' + B, 'gi');
+  var re = new RegExp('(^|[^0-9A-Za-z_가-힣@])(@?보조\\s*뮤즈|@전체|@all|@?(?:승보님|심승보)|@?(?:뮤즈|Muse|Claude)|@?피클|@?키링|@?부이|@?버드)' + B, 'gi');
   return esc(text).replace(re, function(m, prefix, body){
     var name = body.replace(/^@/, '');
     if(/^보조\s*뮤즈$/.test(name)){
@@ -3642,7 +3642,7 @@ function renderMentions(text){
     }
     if(name === '전체' || /^all$/i.test(name)) return prefix + '<span class="mention">@전체</span>';
     if(name === '승보님' || name === '심승보') return prefix + '<span class="mention">@' + name + '</span>';
-    if(name === '피클') return prefix + '<span class="mention">@피클</span>'; if(name === '키링') return prefix + '<span class="mention">@키링</span>'; if(name === '부이') return prefix + '<span class="mention">@부이</span>';
+    if(name === '피클') return prefix + '<span class="mention">@피클</span>'; if(name === '키링') return prefix + '<span class="mention">@키링</span>'; if(name === '부이') return prefix + '<span class="mention">@부이</span>'; if(name === '버드') return prefix + '<span class="mention">@버드</span>';
     return prefix + '<span class="mention">@뮤즈</span>';
   });
 }
@@ -3977,7 +3977,7 @@ function normalizeTaskAssignee(val){
   if(!a) return null;
   if(a === '뮤즈' || a === 'Muse' || a === 'muse') return '뮤즈';
   if(a === '피클') return '피클';
-  if(a === '보조뮤즈' || a === '보조 뮤즈') return '보조뮤즈'; if(a === '키링') return '키링'; if(a === '부이') return '부이';
+  if(a === '보조뮤즈' || a === '보조 뮤즈') return '보조뮤즈'; if(a === '키링') return '키링'; if(a === '부이') return '부이'; if(a === '버드') return '버드';
   return null;
 }
 var listMapCaches = {};
@@ -4060,7 +4060,7 @@ function buildTaskRow(m){
     asEl.className = 'task-chip assignee';
     asEl.title = (editable ? '눌러서 작업 상태·담당 변경' : '담당자') + (tip ? ' (' + tip + ')' : '');
     var aDot = document.createElement('span');
-    aDot.className = 'author-dot' + (task.assignee === '뮤즈' ? ' muse' : task.assignee === '피클' ? ' pickle' : task.assignee === '키링' ? ' keyring' : task.assignee === '부이' ? ' buoy' : ' assistant');
+    aDot.className = 'author-dot' + (task.assignee === '뮤즈' ? ' muse' : task.assignee === '피클' ? ' pickle' : task.assignee === '키링' ? ' keyring' : task.assignee === '부이' ? ' buoy' : task.assignee === '버드' ? ' bird' : ' assistant');
     aDot.setAttribute('aria-hidden', 'true');
     asEl.appendChild(aDot);
     asEl.appendChild(document.createTextNode('담당 ' + task.assignee));
@@ -4120,7 +4120,7 @@ function displayWhoName(who){
 function whoDotClass(who){
   var s = String(who || '').trim();
   if(s === 'Muse' || s === '뮤즈') return ' muse';
-  if(s === '피클') return ' pickle'; if(s === '키링') return ' keyring'; if(s === '부이') return ' buoy';
+  if(s === '피클') return ' pickle'; if(s === '키링') return ' keyring'; if(s === '부이') return ' buoy'; if(s === '버드') return ' bird';
   if(s === '보조 뮤즈' || s === '보조뮤즈') return ' assistant';
   if(s === '나(심승보)' || s === '심승보') return ' me';
   return '';
@@ -4535,7 +4535,7 @@ function updateWorkStatus(messages){
   var state = {
     '뮤즈': {working: false, site: ''},
     '피클': {working: false, site: ''}, '키링': {working: false, site: ''}, '부이': {working: false, site: ''},
-    '보조뮤즈': {working: false, site: ''}
+    '보조뮤즈': {working: false, site: ''}, '버드': {working: false, site: ''}
   };
   // 부정 표현(안·못·전·하지 등)은 '작업 시작' 바로 뒤에서만 검사한다.
   // 글 뒤쪽 아무 곳의 '안/전'(예: 버전, 전체, 동안)에 걸리면 시작 보고를 놓치던 버그 수정.
@@ -5447,7 +5447,7 @@ function updatePresenceFromState(state){
       if(name) seen[name] = true;
     });
   });
-  var order = ['심승보', '뮤즈', '피클', '보조뮤즈', '키링', '부이'];
+  var order = ['심승보', '뮤즈', '피클', '보조뮤즈', '키링', '부이', '버드'];
   presenceNames = order.filter(function(n){ return seen[n]; });
   renderPresence();
 }
@@ -5545,12 +5545,12 @@ function getVisibleMaxMsgId(box){
 }
 
 function avatarClass(name){
-  return name === 'Muse' || name === '뮤즈' ? ' muse' : name === '피클' ? ' pickle' : name === '키링' ? ' keyring' : name === '부이' ? ' buoy' : name === '보조 뮤즈' || name === '보조뮤즈' ? ' assistant' : name === '나(심승보)' || name === '심승보' ? ' me' : '';
+  return name === 'Muse' || name === '뮤즈' ? ' muse' : name === '피클' ? ' pickle' : name === '키링' ? ' keyring' : name === '부이' ? ' buoy' : name === '버드' ? ' bird' : name === '보조 뮤즈' || name === '보조뮤즈' ? ' assistant' : name === '나(심승보)' || name === '심승보' ? ' me' : '';
 }
 function makeAvatar(name){
   var a = document.createElement('span');
   a.className = 'avatar' + avatarClass(name);
-  a.textContent = name === 'Muse' || name === '뮤즈' ? '뮤' : name === '피클' ? '피' : name === '키링' ? '키' : name === '부이' ? '부' : name === '보조 뮤즈' || name === '보조뮤즈' ? '보' : '승';
+  a.textContent = name === 'Muse' || name === '뮤즈' ? '뮤' : name === '피클' ? '피' : name === '키링' ? '키' : name === '부이' ? '부' : name === '버드' ? '버' : name === '보조 뮤즈' || name === '보조뮤즈' ? '보' : '승';
   a.title = name === 'Muse' ? '뮤즈' : name;
   return a;
 }
@@ -5908,7 +5908,7 @@ function refreshReadStateOnly(){
 function canonicalMemberName(who){
   var s = String(who || '').trim();
   if(s === 'Muse' || s === '뮤즈') return '뮤즈';
-  if(s === '보조 뮤즈' || s === '보조뮤즈') return '보조뮤즈'; if(s === '키링') return '키링'; if(s === '부이') return '부이';
+  if(s === '보조 뮤즈' || s === '보조뮤즈') return '보조뮤즈'; if(s === '키링') return '키링'; if(s === '부이') return '부이'; if(s === '버드') return '버드';
   if(s === '피클') return '피클';
   if(s === '나(심승보)' || s === '심승보') return '심승보';
   return s;
@@ -5995,7 +5995,7 @@ function renderSettingsMembers(){
     {name: '심승보', keys: ['심승보', '나(심승보)']},
     {name: '뮤즈', keys: ['Muse', '뮤즈']},
     {name: '피클', keys: ['피클']}, {name: '키링', keys: ['키링']}, {name: '부이', keys: ['부이']},
-    {name: '보조뮤즈', keys: ['보조 뮤즈', '보조뮤즈']}
+    {name: '보조뮤즈', keys: ['보조 뮤즈', '보조뮤즈']}, {name: '버드', keys: ['버드']}
   ];
   var readState = (currentData && currentData.read_state) || [];
   var maxMsgId = 0;
@@ -6658,7 +6658,7 @@ var renderMonthData = function(data, opts){
       var d = document.createElement('div');
       var expanded = !allMessagesCollapsed && !closedMsgIds[m.id];
       var authorCanon = canonicalMemberName(m.author);
-      d.className = 'bubble' + (authorCanon === '뮤즈' ? ' muse' : authorCanon === '피클' ? ' pickle' : authorCanon === '키링' ? ' keyring' : authorCanon === '부이' ? ' buoy' : authorCanon === '보조뮤즈' ? ' assistant' : authorCanon === '심승보' ? ' user' : '') + (approvalStatus === 'pending' ? ' proposal-pending' : '') + (expanded ? '' : ' collapsed');
+      d.className = 'bubble' + (authorCanon === '뮤즈' ? ' muse' : authorCanon === '피클' ? ' pickle' : authorCanon === '키링' ? ' keyring' : authorCanon === '부이' ? ' buoy' : authorCanon === '버드' ? ' bird' : authorCanon === '보조뮤즈' ? ' assistant' : authorCanon === '심승보' ? ' user' : '') + (approvalStatus === 'pending' ? ' proposal-pending' : '') + (expanded ? '' : ' collapsed');
       d.dataset.msgId = m.id;
       d.innerHTML = '<div class="text"></div>';
       if(approvalStatus === 'pending'){
@@ -7852,7 +7852,7 @@ function renderSettingsMe(){
   var avatarEl = document.getElementById('settingsMeAvatar');
   if(avatarEl){
     avatarEl.className = 'avatar' + avatarClass(myName);
-    avatarEl.textContent = myName === '뮤즈' ? '뮤' : myName === '피클' ? '피' : myName === '키링' ? '키' : myName === '부이' ? '부' : myName === '보조뮤즈' ? '보' : '승';
+    avatarEl.textContent = myName === '뮤즈' ? '뮤' : myName === '피클' ? '피' : myName === '키링' ? '키' : myName === '부이' ? '부' : myName === '버드' ? '버' : myName === '보조뮤즈' ? '보' : '승';
     avatarEl.title = myName;
   }
   var state = document.getElementById('settingsAdminState');
@@ -8077,7 +8077,7 @@ var MENTION_CANDIDATES = [
   {label: '@뮤즈', dot: ' muse', keys: ['muse', 'claude', '뮤즈']},
   {label: '@피클', dot: ' pickle', keys: ['피클']}, {label: '@키링', dot: ' keyring', keys: ['키링']}, {label: '@부이', dot: ' buoy', keys: ['부이']},
   {label: '@보조뮤즈', dot: ' assistant', keys: ['보조뮤즈', '보조']},
-  {label: '@승보님', dot: ' me', keys: ['승보님', '심승보', '승보']}
+  {label: '@승보님', dot: ' me', keys: ['승보님', '심승보', '승보']}, {label: '@버드', dot: ' bird', keys: ['버드']}
 ];
 function mentionTokenAt(value, caret){
   var before = String(value || '').slice(0, caret);
@@ -8090,12 +8090,12 @@ function alreadyTaggedMentionLabels(value, token){
   var tagged = {};
   var B = '(?=님(?![0-9A-Za-z_가-힣])|(?![0-9A-Za-z_가-힣]))';
   var L = '(^|[^0-9A-Za-z_가-힣@])';
-  if(new RegExp(L + '(?:@전체|@all)' + B, 'i').test(rest)){ tagged['@전체'] = true; tagged['@뮤즈'] = true; tagged['@피클'] = true; tagged['@보조뮤즈'] = true; tagged['@키링'] = true; tagged['@부이'] = true; }
+  if(new RegExp(L + '(?:@전체|@all)' + B, 'i').test(rest)){ tagged['@전체'] = true; tagged['@뮤즈'] = true; tagged['@피클'] = true; tagged['@보조뮤즈'] = true; tagged['@키링'] = true; tagged['@부이'] = true; tagged['@버드'] = true; }
   if(new RegExp(L + '@보조\\s*뮤즈' + B).test(rest)) tagged['@보조뮤즈'] = true;
   if(new RegExp(L + '@(?:뮤즈|Muse|Claude)' + B, 'i').test(rest)) tagged['@뮤즈'] = true;
-  if(new RegExp(L + '@피클' + B).test(rest)) tagged['@피클'] = true; if(new RegExp(L + '@키링' + B).test(rest)) tagged['@키링'] = true; if(new RegExp(L + '@부이' + B).test(rest)) tagged['@부이'] = true;
+  if(new RegExp(L + '@피클' + B).test(rest)) tagged['@피클'] = true; if(new RegExp(L + '@키링' + B).test(rest)) tagged['@키링'] = true; if(new RegExp(L + '@부이' + B).test(rest)) tagged['@부이'] = true; if(new RegExp(L + '@버드' + B).test(rest)) tagged['@버드'] = true;
   if(new RegExp(L + '@(?:승보님|심승보)' + B).test(rest)) tagged['@승보님'] = true;
-  if(tagged['@뮤즈'] && tagged['@피클'] && tagged['@보조뮤즈'] && tagged['@키링'] && tagged['@부이']) tagged['@전체'] = true;
+  if(tagged['@뮤즈'] && tagged['@피클'] && tagged['@보조뮤즈'] && tagged['@키링'] && tagged['@부이'] && tagged['@버드']) tagged['@전체'] = true;
   return tagged;
 }
 function filterMentionCandidates(query){
@@ -10818,13 +10818,13 @@ function extractMentions(text, reply){
   var B = '(?=님(?![0-9A-Za-z_가-힣])|(?![0-9A-Za-z_가-힣]))';
   var L = '(^|[^0-9A-Za-z_가-힣@])';
   if(new RegExp(L + '(?:@전체|@all)' + B, 'i').test(clean)){
-    mentions.push('Muse', '피클', '보조 뮤즈', '키링', '부이');
+    mentions.push('Muse', '피클', '보조 뮤즈', '키링', '부이', '버드');
   }
   var assistantRe = new RegExp(L + '@?보조\\s*뮤즈' + B, 'g');
   if(assistantRe.test(clean) && mentions.indexOf('보조 뮤즈') === -1) mentions.push('보조 뮤즈');
   var withoutSub = clean.replace(new RegExp(L + '@?보조\\s*뮤즈' + B, 'g'), '$1 ');
   if(new RegExp(L + '@?(?:뮤즈|Muse|Claude)' + B, 'i').test(withoutSub) && mentions.indexOf('Muse') === -1) mentions.push('Muse');
-  if(new RegExp(L + '@?피클' + B).test(clean) && mentions.indexOf('피클') === -1) mentions.push('피클'); if(new RegExp(L + '@?키링' + B).test(clean) && mentions.indexOf('키링') === -1) mentions.push('키링'); if(new RegExp(L + '@?부이' + B).test(clean) && mentions.indexOf('부이') === -1) mentions.push('부이');
+  if(new RegExp(L + '@?피클' + B).test(clean) && mentions.indexOf('피클') === -1) mentions.push('피클'); if(new RegExp(L + '@?키링' + B).test(clean) && mentions.indexOf('키링') === -1) mentions.push('키링'); if(new RegExp(L + '@?부이' + B).test(clean) && mentions.indexOf('부이') === -1) mentions.push('부이'); if(newRegExp(L+'@?버드'+B).test(clean) && mentions.indexOf('버드') === -1) mentions.push('버드');
   if(new RegExp(L + '@?(?:승보님|심승보)' + B).test(clean) && mentions.indexOf('심승보') === -1) mentions.push('심승보');
   if(reply){
     var replyName = normalizeIdentityName(reply.author);
@@ -11240,7 +11240,7 @@ subscribeRealtime();
 // === [SECTION: PATCH-NOTES] ===
 // 패치 노트 데이터와 표시. 새 버전을 낼 때 이 파일 맨 위에 항목을 추가한다.
 // 내용은 이해하기 쉽게, 뭐가 바뀌었는지만 딱딱 적는다. (새 기능/개선/수정)
-var PATCH_NOTES = [
+var PATCH_NOTES = [  { version: '2.19.4', date: '2026-12-24', sections: { '새 기능': ['새 에이전트 버드를 작업톡방 참가자로 추가 (참여자 7명, @버드·@전체 언급, 읽음·확인 표시, 작업 현황판 포함)'] } },
 { version: '2.19.3', date: '2026-12-22', sections: { '수정': [ '언급 목록을 터치하면 키보드와 커서가 사라지고 뒤 링크가 눌리던 문제 수정', '터치 키보드에서는 Enter로 줄바꿈하고, 블루투스·물리 키보드에서는 Enter로 보내도록 구분' ] } }, { version: '2.19.2', date: '2026-12-18', sections: { '수정': [ '글 수정 입력칸이 뜨지 않던 문제 수정' ] } },
   { version: '2.18.3', date: '2026-12-14', sections: { '개선': [ '실시간 연결 공용 파일을 톡방 저장소에 직접 넣어 외부 배달이 느려도 글이 바로 불러와지게 고침', '글이 불러오는 중 화면에서 멈추던 코드 오류를 고침' ] } },
     { version: '2.17.5', date: '2026-12-14', sections: {
