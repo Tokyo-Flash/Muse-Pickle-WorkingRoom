@@ -2300,7 +2300,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
         <h2 class="sidebar-title">작업 현황</h2>
         <p class="sidebar-sub">작업 중인 사이트 · 규칙 · 승인 항목</p>
       </div>
-      <p class="sidebar-version" id="sidebarVersion">버전 2.19.9</p>
+      <p class="sidebar-version" id="sidebarVersion">버전 2.19.10</p>
       <button id="drawerCloseBtn" type="button" class="drawer-close-btn" aria-label="사이드바 닫기">✕</button>
     </div>
 
@@ -2375,7 +2375,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
       <div class="tool-block" aria-label="업데이트 내역">
         <div class="sidebar-section-head sidebar-card-head">
           <p class="sidebar-section-label">업데이트 내역</p>
-          <span id="patchNotesVersion" class="decision-count">최신 버전 2.19.9</span>
+          <span id="patchNotesVersion" class="decision-count">최신 버전 2.19.10</span>
         </div>
         <button type="button" id="patchNotesOpenBtn" class="patch-notes-open-btn" aria-haspopup="dialog">패치 노트 보기</button>
       </div>
@@ -2712,7 +2712,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
           </div>
         </div>
 
-        <p class="app-version" id="appVersion">버전 2.19.9</p>
+        <p class="app-version" id="appVersion">버전 2.19.10</p>
       </div>
     </div>
   </div>
@@ -3020,7 +3020,7 @@ button.task-chip:hover{border-color:var(--ink);color:var(--ink)}
 // === [SECTION: VERSION-MONTH-NUMBER] ===
 // Supabase 실시간 채팅 설정 (anon 키는 읽기 전용 공개 키입니다. service_role 키는 코드에 넣지 않습니다.)
 // 버전 규칙: 큰 변화 첫 숫자, 기능 추가 가운데, 작은 고침 끝 숫자. 수정할 때마다 올림.
-const APP_VERSION = '2.19.9'; function isOwnMessage(m){ return !!m && !!myName && canonicalMemberName(m.author) === canonicalMemberName(myName); } function editHistoryList(m){ var h = m && m.edit_history; if(typeof h === 'string'){ try{ h = JSON.parse(h); }catch(e){ h = []; } } return Array.isArray(h) ? h : []; } function showEditHistory(m){ var h = editHistoryList(m); if(!h.length){ alert('수정 전 내용이 저장되어 있지 않아요.'); return; } var lines = h.map(function(x, i){ return (i + 1) + '. ' + (x.at ? new Date(x.at).toLocaleString('ko-KR') + ' ' : '') + (x.by ? x.by + '\n' : '') + String(x.before || ''); }); alert('수정 전 내용\n\n' + lines.join('\n\n')); } function editOwnMessage(m){
+const APP_VERSION = '2.19.10'; function isOwnMessage(m){ return !!m && !!myName && canonicalMemberName(m.author) === canonicalMemberName(myName); } function editHistoryList(m){ var h = m && m.edit_history; if(typeof h === 'string'){ try{ h = JSON.parse(h); }catch(e){ h = []; } } return Array.isArray(h) ? h : []; } function showEditHistory(m){ var h = editHistoryList(m); if(!h.length){ alert('수정 전 내용이 저장되어 있지 않아요.'); return; } var lines = h.map(function(x, i){ return (i + 1) + '. ' + (x.at ? new Date(x.at).toLocaleString('ko-KR') + ' ' : '') + (x.by ? x.by + '\n' : '') + String(x.before || ''); }); alert('수정 전 내용\n\n' + lines.join('\n\n')); } function editOwnMessage(m){
   if(!isOwnMessage(m)){ alert('본인 글만 수정할 수 있어요.'); return; }
   if(!writePasscode){ showTokenSetup('글을 수정하려면 쓰기 비밀번호를 먼저 저장해 주세요.'); return; }
   var old = document.getElementById('editMessageOverlay');
@@ -9770,34 +9770,33 @@ var assignPrevFocus = null;
 
 function attachMemberRowPress(row, name){
   var timer = null;
-  var startX = 0, startY = 0;
+  var startX = 0, startY = 0;  var longPressed = false;
   function cancel(){
     if(timer){ clearTimeout(timer); timer = null; }
   }
   row.addEventListener('pointerdown', function(e){
     if(e.isPrimary === false || (e.button != null && e.button !== 0)) return;
-    startX = e.clientX; startY = e.clientY;
+    longPressed = false; startX = e.clientX; startY = e.clientY;
     cancel();
     timer = setTimeout(function(){
       timer = null;
-      openMemberMenu(name, row);
-    }, 500);
+      openMemberMenu(name, row); longPressed = true; }, 500);
   });
   row.addEventListener('pointermove', function(e){
     if(Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) cancel();
   });
-  row.addEventListener('pointerup', cancel);
+  row.addEventListener('pointerup', cancel); row.addEventListener('click', function(e){ if(longPressed){ longPressed = false; e.preventDefault(); return; } setMyName(name); });
   row.addEventListener('pointercancel', cancel);
   row.addEventListener('pointerleave', cancel);
   row.addEventListener('contextmenu', function(e){
     e.preventDefault();
     cancel();
-    openMemberMenu(name, row);
+    longPressed = true; openMemberMenu(name, row);
   });
   row.addEventListener('keydown', function(e){
     if(e.key === 'Enter' || e.key === ' '){
       e.preventDefault();
-      openMemberMenu(name, row);
+      setMyName(name);
     }
   });
 }
@@ -10574,7 +10573,7 @@ document.querySelectorAll('#msgMenuOverlay [data-act]').forEach(function(btn){
   var gestureState = 'idle'; // 'idle' | 'pending' | 'swiping' | 'menu' | 'scrolling'
   var activePointerId = null;
   var pressTimer = null;
-  var startX = 0, startY = 0;
+  var startX = 0, startY = 0;  var longPressed = false;
   var targetEl = null;
   var targetId = null;
   var canSwipe = false;
